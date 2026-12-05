@@ -191,6 +191,8 @@ Todos os grafos gerados e disponibilizados na pasta [`grafos/`](grafos/) foram p
 
 ### 4.5 Método `parseXlsx(workbook)`
 
+> **Nota (Entrega 2):** este grafo mostra o código avaliado na Entrega 1. Na inspeção com SonarQube, `parseXlsx` foi dividido em 5 métodos (regra S3776, complexidade cognitiva) e o V(G) dele caiu de 22 para 4. Ver [SONARQUBE_INSPECAO.md](../SONARQUBE_INSPECAO.md).
+
 * **Visibilidade:** Privado (invocado no preview, testado via reflexão)
 * **Complexidade de McCabe:** $V(G) = 22$ ($E = 62$, $N = 42$, $P = 1 \implies 62 - 42 + 2 = 22$)
 * **Arquivo do Grafo:** [`grafos/cfg_parseXlsx.png`](grafos/cfg_parseXlsx.png)
