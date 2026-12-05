@@ -65,6 +65,10 @@ picsou-latest.tar.gz
 picsou_prod/
 chrome
 test-results/
+playwright-report/
+playwright-report-system/
+frontend/e2e-system/.auth/
+.sonar/
 
 # External imports / drafts (not part of the source tree)
 BANK_SYNC.md

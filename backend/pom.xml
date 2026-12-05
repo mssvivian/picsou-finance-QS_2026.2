@@ -32,6 +32,21 @@
         <tomcat.version>10.1.53</tomcat.version>
         <netty.version>4.1.132.Final</netty.version>
         <spring-security.version>6.4.10</spring-security.version>
+
+        <!-- COS482 (Trabalho 2): ferramentas de qualidade -->
+        <jacoco.version>0.8.12</jacoco.version>
+        <pitest.version>1.30.2</pitest.version>
+        <pitest-junit5.version>1.2.3</pitest-junit5.version>
+        <sonar-maven.version>5.9.0.7382</sonar-maven.version>
+        <!-- Classes sob teste do grupo (lidas pelo pitest-maven). Para uma classe só:
+             -DtargetClasses=com.picsou.service.FinaryImportService -DtargetTests='com.picsou.service.FinaryImportService*' -->
+        <targetClasses>com.picsou.service.FinaryImportService,com.picsou.service.FamilyViewService,com.picsou.service.LoanAmortizationService,com.picsou.imports.TransactionRowMapper</targetClasses>
+        <targetTests>com.picsou.service.FinaryImportService*Test*,com.picsou.service.FamilyViewService*Test*,com.picsou.service.LoanAmortizationService*Test*,com.picsou.imports.TransactionRowMapper*Test*</targetTests>
+        <!-- SonarQube local (docker-compose.sonar.yml) -->
+        <sonar.host.url>http://localhost:9000</sonar.host.url>
+        <sonar.projectKey>picsou-backend</sonar.projectKey>
+        <sonar.projectName>Picsou Backend (COS482)</sonar.projectName>
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <dependencyManagement>
@@ -229,6 +244,30 @@
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
+            <!--
+                Integration tests (*IT) run in the `verify` phase, after the unit tests
+                of `test`. Surefire ignores *IT by default and Spring Boot only declares
+                failsafe in pluginManagement, so without this block they never run.
+                Same Docker API pin as surefire (failsafe does not read its config).
+                Run: mvn verify
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <systemPropertyVariables>
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
@@ -249,6 +288,58 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- Cobertura (critério todas-arestas = coluna "Branches"). Relatório em target/site/jacoco/ -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Teste de mutação. Rodar: mvn test-compile org.pitest:pitest-maven:mutationCoverage
+                 Relatório em target/pit-reports/ -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>${pitest-junit5.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <mutators>
+                        <mutator>DEFAULTS</mutator>
+                    </mutators>
+                    <outputFormats>
+                        <outputFormat>HTML</outputFormat>
+                        <outputFormat>XML</outputFormat>
+                    </outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <exportLineCoverage>true</exportLineCoverage>
+                </configuration>
+            </plugin>
+            <!-- Inspeção. Rodar: mvn verify sonar:sonar -Dsonar.token=SEU_TOKEN -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>${sonar-maven.version}</version>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

@@ -1,0 +1,11 @@
+# Complemento ao docker-compose.sonar.yml para máquinas com menos de 10% de disco livre
+# (o Elasticsearch interno do SonarQube se recusa a subir). Põe o diretório de dados em memória.
+# Uso: docker compose -f docker-compose.sonar.yml -f docker-compose.sonar.tmpfs.yml up -d
+# Os dados (análises, tokens, perfil do projeto) se perdem ao recriar o contêiner.
+services:
+  sonarqube:
+    volumes: !override
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    tmpfs:
+      - /opt/sonarqube/data:size=1g,uid=1000,gid=1000
