@@ -4,6 +4,16 @@
 
 There is **no** `unit/` or `integration/` directory split. All tests live flat under `src/test/java/com/picsou/`, mirroring the source package structure.
 
+The phase is chosen by the **class-name suffix**, not the folder:
+
+| Suffix | Plugin | Maven phase | Command |
+|---|---|---|---|
+| `*Test` | surefire | `test` | `mvn test` (unit tests only) |
+| `*IT` | failsafe | `integration-test` / `verify` | `mvn verify` (unit, then integration) |
+
+A class named `*IT` never runs under `mvn test`, and `-Dtest=` is not needed. See the
+[ADR](../decisions/2026-12-04-integration-tests-failsafe-verify.md).
+
 ```
 src/test/java/com/picsou/
 ├── service/      # 19 service test classes (GoalService, AccountService, FamilyService,
@@ -67,6 +77,25 @@ class GoalServiceTest {
 - **One test per behavior** — a test may have multiple assertions on the same logical result, but does not test multiple scenarios.
 
 ## Integration tests
+
+### `*IT` classes: when H2 or pure Mockito would hide the defect
+
+Two exceptions to the rules below are allowed **only in `*IT` classes**, and only when
+the integration itself is what is under test:
+
+- **MockMvc (`@WebMvcTest`)**: to test the HTTP contract (multipart binding, status
+  codes, JSON shape, exception-handler mapping), which a controller method called directly
+  cannot show. Example: `FinaryImportControllerIT`.
+- **Testcontainers for a service + JPA flow**: when the code under test depends on the
+  real schema (the Flyway chain does not run on H2) or on real transaction behaviour.
+  Example: `FinaryImportServiceIT`. A rollback test must also run **without** the
+  `@DataJpaTest` outer transaction, which would roll everything back anyway and hide the
+  service's own rollback (`FinaryImportRollbackIT`).
+
+Both Testcontainers rules below (Docker gate, `api.version` pin) still apply. The pin is
+set for failsafe too in `pom.xml`.
+
+### H2
 
 When JPA is needed, use `@DataJpaTest` with **H2 in-memory** — the default, and enough
 for repository queries and entity mapping.
@@ -156,6 +185,9 @@ installation before running backend tests locally.
 # Backend — all tests
 JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn test
 
+# Backend — unit tests, then the *IT integration tests (failsafe)
+JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn verify
+
 # Backend — single test class
 JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn test -Dtest=GoalServiceTest
 
@@ -169,7 +201,7 @@ The suite has **627 backend tests** (service, adapter, controller, config, expor
 
 1. **Service-layer unit tests** — mock dependencies, test business logic.
 2. **Repository custom queries** — `@DataJpaTest` for non-trivial JPQL.
-3. **Controller tests** — pure Mockito (`@Mock` + `@InjectMocks`), calling controller methods directly and asserting on the returned DTO. There is **no MockMvc anywhere in `src/test`**; controllers in this project are thin enough that a Spring context buys nothing. Assert that the member id comes from `UserContext`, which is the scoping contract at that layer.
+3. **Controller tests** — pure Mockito (`@Mock` + `@InjectMocks`), calling controller methods directly and asserting on the returned DTO. There is no MockMvc in unit tests (`*IT` HTTP tests are the only exception, see above); controllers in this project are thin enough that a Spring context buys nothing. Assert that the member id comes from `UserContext`, which is the scoping contract at that layer.
 4. **Data-mutating migrations** — Testcontainers, per the section above.
 
 ## Don'ts
