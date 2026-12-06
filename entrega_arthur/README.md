@@ -11,9 +11,10 @@ Esta pasta consolida todo o material de garantia da qualidade, projeto de testes
 - **Entrega 1:** testes manuais de caixa-preta (TestLink) e testes unitários de caixa-branca (caminhos básicos de McCabe, $WMC = 39$, em `TransactionRowMapperTest`).
 - **Trabalho 2 (Unitários):** ampliação e fortalecimento dos testes unitários com isolamento avançado via **Mockito**, **técnica funcional** (classes de equivalência, valores-limite e tabelas de decisão em `TransactionRowMapperFunctionalTest`), **técnica estrutural** (JaCoCo — critério todas-arestas) e **técnica baseada em defeitos** (teste de mutação com PIT).
 - **Trabalho 2 (Integração):** suíte automatizada `*IT` (executada via Maven Failsafe em `mvn verify`) cobrindo 4 fronteiras de integração de `TransactionRowMapper`: pipeline CSV + `InstrumentFieldResolver`, camada HTTP (`@WebMvcTest` + `MockMvc` + Bucket4j), serviço + `HoldingComputeService` + **PostgreSQL 16 / Flyway** (Testcontainers) e rollback transacional.
+- **Trabalho 2 (Sistema / E2E):** suíte automatizada ponta a ponta com **Playwright** (`frontend/e2e-system/csv-transaction-import.spec.ts`) executada contra a aplicação real (Chromium → Vite → Spring Boot → PostgreSQL 16), automatizando os requisitos funcionais (`RF-01` a `RF-08`) e os casos `TC-01` a `TC-05` do TestLink.
 
 ```
-entrega1_arthur/
+entrega_arthur/
 │
 ├── README.md                                             # Índice geral e resumo executivo (este arquivo)
 │
@@ -38,9 +39,14 @@ entrega1_arthur/
 │   ├── log_terminal.txt                                  # Log de execução da Entrega 1 (39 testes)
 │   └── log_terminal_trab2.txt                            # Log de execução do Trabalho 2 (95 testes, JaCoCo e PIT)
 │
-└── testes_integração/                                    # Testes de Integração (*IT / Failsafe / MockMvc / Testcontainers)
-    ├── especificacao_testes_integracao_trab2.md          # Trabalho 2: fronteiras de integração, decisões e catálogo dos 24 casos *IT
-    └── log_terminal_integracao_trab2.txt                 # Log de execução do mvn verify (95 unitários + 24 integração)
+├── testes_integração/                                    # Testes de Integração (*IT / Failsafe / MockMvc / Testcontainers)
+│   ├── especificacao_testes_integracao_trab2.md          # Trabalho 2: fronteiras de integração, decisões e catálogo dos 24 casos *IT
+│   └── log_terminal_integracao_trab2.txt                 # Log de execução do mvn verify (95 unitários + 24 integração)
+│
+└── testes_sistema/                                       # Testes de Sistema / E2E (Playwright contra aplicação real)
+    ├── especificacao_testes_sistema_trab2.md             # Trabalho 2: justificativa Playwright vs. Selenium, RFs e 6 casos E2E
+    ├── log_terminal_sistema_trab2.txt                    # Log de execução do Playwright (7/7 passando em 29,4 s)
+    └── prints/                                           # 9 capturas de tela geradas automaticamente pelo Playwright
 ```
 
 ---
@@ -55,6 +61,7 @@ entrega1_arthur/
 | **Técnica Estrutural — JaCoCo (Linhas / Instruções)** | Linhas e bytecode cobertos | 73/73 · 342/342 | **73/73 (100%) · 342/342 (100%)** | — |
 | **Técnica Baseada em Defeitos — PIT (Mutação)** | Escore de mutação (*DEFAULTS*) | 40 / 47 (85%) | **47 / 47 (100%)** | ≥ 80% |
 | **Testes de Integração Automatizados (Failsafe `*IT`)** | Pipeline CSV (6) + HTTP (9) + PostgreSQL/Flyway (7) + Rollback (2) | — | **24 / 24** | Completo |
+| **Testes de Sistema / E2E (Playwright — App Real)** | `setup` (1) + `E2E-01` a `E2E-06` (`TC-01` a `TC-05` + `RF-01..RF-08`) | — | **7 / 7** *(29,4 s)* | Completo |
 
 ---
 
@@ -66,3 +73,5 @@ entrega1_arthur/
 4. [Log de Execução — Unitários Trabalho 2 (Surefire, JaCoCo e PIT)](testes_unitários/log_terminal_trab2.txt)
 5. [Acessar Especificação dos Testes de Integração — Trabalho 2 (`*IT`)](testes_integração/especificacao_testes_integracao_trab2.md)
 6. [Log de Execução — Integração Trabalho 2 (`mvn verify`)](testes_integração/log_terminal_integracao_trab2.txt)
+7. [Acessar Especificação dos Testes de Sistema — Trabalho 2 (Playwright / E2E)](testes_sistema/especificacao_testes_sistema_trab2.md)
+8. [Log de Execução — Sistema Trabalho 2 (Playwright)](testes_sistema/log_terminal_sistema_trab2.txt)

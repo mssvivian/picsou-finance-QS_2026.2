@@ -1,0 +1,32 @@
+================================================================================
+EXECUÇÃO DOS TESTES DE SISTEMA (E2E / PLAYWRIGHT) — TRABALHO 2
+================================================================================
+Ambiente real:
+  - PostgreSQL 16 (postgres:16-alpine, porta 5432)
+  - Picsou Backend (Spring Boot 3.4.9, profile dev, porta 8080)
+  - Picsou Frontend (Vite 7 HTTPS, porta 5173, proxy /api -> localhost:8080)
+  - Navegador: Chromium Headless (Playwright 1.60.0)
+
+Comando executado:
+$ cd frontend
+$ E2E_USERNAME=e2e_arthur E2E_PASSWORD='***' \
+    npx playwright test -c playwright.system.config.ts e2e-system/csv-transaction-import.spec.ts
+
+Running 7 tests using 1 worker
+
+     1 [setup] › e2e-system/auth.setup.ts:16:1 › login
+  ✓  1 [setup] › e2e-system/auth.setup.ts:16:1 › login (4.0s)
+     2 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-01 (TC-01): importa CSV completo com BUY e SELL e atualiza transações e posições
+  ✓  2 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-01 (TC-01): importa CSV completo com BUY e SELL e atualiza transações e posições (6.2s)
+     3 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-02 (TC-02): rejeita quantidades zero, negativa e vazia exibindo erro por linha
+  ✓  3 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-02 (TC-02): rejeita quantidades zero, negativa e vazia exibindo erro por linha (2.8s)
+     4 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-03 (TC-03): deduz BUY/SELL pelo sinal do montante quando Side está vazio
+  ✓  4 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-03 (TC-03): deduz BUY/SELL pelo sinal do montante quando Side está vazio (2.5s)
+     5 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-04 (TC-04): calcula preço unitário reverso quando taxas estão embutidas no montante
+  ✓  5 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-04 (TC-04): calcula preço unitário reverso quando taxas estão embutidas no montante (2.5s)
+     6 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-05 (TC-05): herda moeda da conta (EUR) quando coluna Currency está vazia
+  ✓  6 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-05 (TC-05): herda moeda da conta (EUR) quando coluna Currency está vazia (2.3s)
+     7 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-06 (RF-01): conta corrente (CHECKING) não exibe o botão Importer CSV
+  ✓  7 [chromium] › e2e-system/csv-transaction-import.spec.ts › E2E-06 (RF-01): conta corrente (CHECKING) não exibe o botão Importer CSV (2.0s)
+
+  7 passed (29.4s)
