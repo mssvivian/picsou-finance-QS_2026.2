@@ -1,0 +1,59 @@
+================================================================================
+EXECUÇÃO DOS TESTES UNITÁRIOS (*Test) E DE INTEGRAÇÃO (*IT) — TRABALHO 2
+================================================================================
+$ cd backend
+$ mvn verify \
+    -Dtest=TransactionRowMapperTest,TransactionRowMapperFunctionalTest \
+    -Dit.test=TransactionRowMapperIntegrationIT,TransactionImportControllerIT,TransactionImportServiceIT,TransactionImportRollbackIT
+
+[INFO] ---------------------< com.picsou:picsou-backend >----------------------
+[INFO] Building picsou-backend 1.0.9
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.5.0:enforce (enforce-java) @ picsou-backend ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- surefire:3.5.3:test (default-test) @ picsou-backend ---
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S   (Unitários — Surefire)
+[INFO] -------------------------------------------------------
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest$TabelasDeDecisaoEMutacao
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.803 s
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest$ClassesDeEquivalenciaEValoresLimite
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.309 s
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest$IsolamentoComMockito
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.297 s
+[INFO] Running com.picsou.imports.TransactionRowMapperTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s
+[INFO]
+[INFO] Results (Surefire):
+[INFO] Tests run: 95, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] --- jacoco:0.8.12:report (report) @ picsou-backend ---
+[INFO] Analyzed bundle 'picsou-backend' with 494 classes
+[INFO]
+[INFO] --- failsafe:3.5.3:integration-test (default) @ picsou-backend ---
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S   (Integração — Failsafe)
+[INFO] -------------------------------------------------------
+[INFO] Running com.picsou.imports.TransactionRowMapperIntegrationIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.372 s -- in com.picsou.imports.TransactionRowMapperIntegrationIT
+[INFO] Running com.picsou.controller.TransactionImportControllerIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.095 s -- in com.picsou.controller.TransactionImportControllerIT
+[INFO] Running com.picsou.service.TransactionImportRollbackIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.095 s -- in com.picsou.service.TransactionImportRollbackIT
+[INFO] Running com.picsou.service.TransactionImportServiceIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.859 s -- in com.picsou.service.TransactionImportServiceIT
+[INFO]
+[INFO] Results (Failsafe):
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] --- failsafe:3.5.3:verify (default) @ picsou-backend ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:00 min
+[INFO] Finished at: 2026-12-06T12:25:41-03:00
+[INFO] ------------------------------------------------------------------------
