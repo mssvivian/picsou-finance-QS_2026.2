@@ -2,19 +2,15 @@
 <!-- TRABALHO PRÁTICO - QUALIDADE DE SOFTWARE (COS482) - GRUPO DINDIN     -->
 <!-- ===================================================================== -->
 
-# 💰 Qualidade de Software (COS482) — Grupo DinDin
+# 💰 Trabalho Prático — Qualidade de Software (COS482)
 ### **Universidade Federal do Rio de Janeiro (COPPE / UFRJ) — 2026.2**
-**Sistema sob Teste:** Picsou Finance
+**Grupo DinDin** | **Sistema sob Teste:** Picsou Finance
 
-> **Navegação rápida:** [Entrega 2 (Atual)](#-entrega-2--qualidade-de-software-cos482) · [Issues da Entrega 2](#-issues-registradas-na-entrega-2) · [Como Executar (Entrega 2)](#-como-executar-os-testes-entrega-2) · [Entrega 1](#-trabalho-1--qualidade-de-software-cos482) · [Documentação Original do Picsou](#picsou)
+**Link para o Relatório e Plano de Testes (Entregas 1 e 2 — abas separadas):** https://docs.google.com/document/d/174YfA8uADoj7lZSMK4G4zfYv5K7SVFhMg249277UQ0E/edit?usp=sharing
 
 ---
 
-## 🚀 Entrega 2 — Qualidade de Software (COS482)
-
-**Link para o Relatório no Google Docs (Entregas 1 e 2 — abas separadas):** https://docs.google.com/document/d/174YfA8uADoj7lZSMK4G4zfYv5K7SVFhMg249277UQ0E/edit?usp=sharing
-
-### 👥 Matriz de Entregas — Entrega 2
+## 👥 Integrantes e Matriz de Entregas — Entrega 2
 
 | Integrante | Classe(s) | Unitários, Dublês e Mutação (JaCoCo / PIT) | Integração | Sistema E2E | Inspeção SonarQube | ISO/IEC 25010 & Dossiê |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -25,59 +21,7 @@
 
 ---
 
-### 🐛 Issues Registradas na Entrega 2
-
-| Issue | Responsável | Título / Descrição | Origem |
-| :---: | :--- | :--- | :---: |
-| [#25](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/25) | Carolina Falcão | **[BUG] GET /api/family/goals/{id}/contributions retorna HTTP 500 em vez de 403 Forbidden para meta privada**<br>`GlobalExceptionHandler` intercepta `AccessDeniedException` no handler genérico e responde 500 em vez de 403. | Integração (`FamilyViewServiceIT`) |
-| [#26](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/26) | Carolina Falcão | **[BUG] Constraint `uk_goal_manual_contribution_goal_year` impede aportes manuais de dois membros diferentes no mesmo mês**<br>Constraint única legada em `(goal_id, year_month)` sem `member_id` rejeita aportes simultâneos de familiares. | Integração (`FamilyViewServiceIT`) |
-| [#27](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/27) | Carolina Falcão | **[BUG] Campo `DateInput` corrompe datas digitadas com ano de 4 dígitos (ex.: `12/12/2028` vira `12/12/202028`)**<br>Auto-expansão prematura de ano com 2 dígitos durante a digitação em navegadores desktop. | Sistema E2E (Selenium) |
-| [#23](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/23) | Vivian Souza | **[BUG] Importação Finary (.xlsx): `MAP_EXISTING` não atualiza o saldo da conta existente** | Integração / Sistema |
-| [#24](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/24) | Vivian Souza | **[BUG] Upload acima de ~1 MB é rejeitado com 413 pelo nginx, embora o limite configurado seja 10 MB** | Sistema E2E |
-
----
-
-### ⚙️ Como Executar os Testes (Entrega 2)
-
-```bash
-# 1. Testes unitários + relatório de cobertura JaCoCo (backend)
-cd backend
-mvn test jacoco:report
-
-# 2. Testes de integração (*IT.java — requer Docker ativo para Testcontainers PostgreSQL)
-cd backend
-mvn verify
-# Ou individualmente:
-mvn test -Dtest=FamilyViewServiceIT
-
-# 3. Teste de mutação com PITest (backend)
-cd backend
-mvn test-compile org.pitest:pitest-maven:mutationCoverage
-
-# 4. Teste E2E Selenium + POM (Carolina — requer Picsou rodando em http://localhost:8080)
-cd doc_testes_carolina/trabalho_2/e2e-selenium
-mvn test -Dbase.url=http://localhost:8080
-
-# 5. Teste E2E Playwright (Vivian — requer Picsou rodando)
-cd frontend
-bunx playwright test -c playwright.system.config.ts
-```
-
----
-
-<!-- ===================================================================== -->
-<!-- TRABALHO 1 - QUALIDADE DE SOFTWARE (COS482) - GRUPO DINDIN           -->
-<!-- ===================================================================== -->
-
-# 💰 Trabalho 1 — Qualidade de Software (COS482)
-### **Universidade Federal do Rio de Janeiro (COPPE / UFRJ) — 2026.2**
-**Grupo DinDin** | **Sistema sob Teste:** Picsou Finance
-
-**Link para o Relatório e Plano de Testes:** https://docs.google.com/document/d/174YfA8uADoj7lZSMK4G4zfYv5K7SVFhMg249277UQ0E/edit?usp=sharing 
-
----
-
-## 👥 Integrantes e Matriz de Entregas
+## 👥 Integrantes e Matriz de Entregas — Entrega 1
 
 A tabela abaixo resume as classes críticas selecionadas para análise de complexidade ciclomática $V(G)$, desenvolvimento de testes unitários automatizados, testes manuais no TestLink e as respectivas pastas e branches de entrega:
 
@@ -92,10 +36,15 @@ A tabela abaixo resume as classes críticas selecionadas para análise de comple
 
 ## 🐛 Issues e Falhas Registradas no GitHub
 
-Durante a elaboração dos testes manuais e dos testes unitários com análise de fluxo de controle, foram identificados e reportados os seguintes bugs no GitHub Issues do repositório:
+Durante a elaboração dos testes manuais, unitários, de integração e de sistema, foram identificados e reportados os seguintes bugs no GitHub Issues do repositório:
 
 | Issue | Responsável | Título / Descrição | Tipo |
 | :---: | :--- | :--- | :---: |
+| [#25](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/25) | Carolina Falcão | **[BUG] GET /api/family/goals/{id}/contributions retorna HTTP 500 em vez de 403 Forbidden para meta privada**<br>`GlobalExceptionHandler` intercepta `AccessDeniedException` no handler genérico e responde 500 em vez de 403. | Integração / Segurança |
+| [#26](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/26) | Carolina Falcão | **[BUG] Constraint `uk_goal_manual_contribution_goal_year` impede aportes manuais de dois membros diferentes no mesmo mês**<br>Constraint única legada em `(goal_id, year_month)` sem `member_id` rejeita aportes simultâneos de familiares. | Integração / Banco de Dados |
+| [#27](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/27) | Carolina Falcão | **[BUG] Campo `DateInput` corrompe datas digitadas com ano de 4 dígitos (ex.: `12/12/2028` vira `12/12/202028`)**<br>Auto-expansão prematura de ano com 2 dígitos durante a digitação em navegadores desktop. | Usabilidade / Sistema E2E |
+| [#23](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/23) | Vivian Souza | **[BUG] Importação Finary (.xlsx): `MAP_EXISTING` não atualiza o saldo da conta existente** | Integração / Sistema |
+| [#24](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/24) | Vivian Souza | **[BUG] Upload acima de ~1 MB é rejeitado com 413 pelo nginx, embora o limite configurado seja 10 MB** | Sistema E2E / Infra |
 | [#14](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/14) | Arthur Monteiro | **[BUG] TransactionRowMapper: preço unitário fica zerado**<br>Mapeamento incorreto de colunas zerando o preço unitário de ativos importados via CSV. | Mapeamento CSV |
 | [#15](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/15) | Arthur Monteiro | **[BUG] TransactionRowMapper: taxas superiores ao montante**<br>Inversão de campos resultando em valores de taxa superiores ao próprio montante negociado. | Mapeamento CSV |
 | [#18](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/18) | Carolina Falcão | **[BUG] Normalização silenciosa de nomes de usuário**<br>Ao criar um usuário, caracteres como underscore ('_') são convertidos silenciosamente em ponto ('.') para gerar o login sem aviso ou regras na interface, causando falha no login e divergindo do nome exibido na tela inicial. | Usabilidade / Inconsistência de Regra |
