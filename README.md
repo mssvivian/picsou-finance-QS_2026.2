@@ -12,8 +12,7 @@
 
 ## 🚀 Entrega 2 — Qualidade de Software (COS482)
 
-**Link para o Relatório no Google Docs (Entrega 2):** *(adicionar link do Google Docs da Entrega 2 aqui)*  
-**Link para o Relatório e Plano de Testes (Entrega 1):** https://docs.google.com/document/d/174YfA8uADoj7lZSMK4G4zfYv5K7SVFhMg249277UQ0E/edit?usp=sharing
+**Link para o Relatório no Google Docs (Entregas 1 e 2 — abas separadas):** https://docs.google.com/document/d/174YfA8uADoj7lZSMK4G4zfYv5K7SVFhMg249277UQ0E/edit?usp=sharing
 
 ### 👥 Matriz de Entregas — Entrega 2
 
