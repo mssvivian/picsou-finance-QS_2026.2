@@ -2,8 +2,8 @@
 
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE)  
 **Autora:** Carolina Falcão  
-**Projeto E2E:** [`e2e-selenium/`](../../../e2e-selenium/) (Maven independente, Java 21, Selenium WebDriver 4.27, JUnit 5)  
-**Classe de Teste:** [`CompartilhamentoMetaFamiliarE2ETest.java`](../../../e2e-selenium/src/test/java/com/picsou/e2e/tests/CompartilhamentoMetaFamiliarE2ETest.java)  
+**Projeto E2E:** [`e2e-selenium/`](../e2e-selenium/) (Maven independente, Java 21, Selenium WebDriver 4.27, JUnit 5)
+**Classe de Teste:** [`CompartilhamentoMetaFamiliarE2ETest.java`](../e2e-selenium/src/test/java/com/picsou/e2e/tests/CompartilhamentoMetaFamiliarE2ETest.java)  
 **Link Geral:** [← Voltar ao Índice da Entrega 2](../README.md)
 
 ---
@@ -64,7 +64,7 @@ Seguindo a **Pirâmide de Testes**, regras unitárias de ponderação/permissão
 ## 5. Evidência de Execução e Como Reproduzir
 
 ```bash
-cd e2e-selenium
+cd doc_testes_carolina/trabalho_2/e2e-selenium
 mvn test -Dbase.url=http://localhost:8080
 ```
 

@@ -35,7 +35,7 @@ e2e-selenium/
 Pré-requisitos: Java 21, Maven 3.9+, Google Chrome instalado e Picsou Finance rodando em `http://localhost:8080` (ou informe `-Dbase.url=...`).
 
 ```bash
-cd e2e-selenium
+cd doc_testes_carolina/trabalho_2/e2e-selenium
 mvn test
 # Para assistir no navegador visível:
 mvn test -Dheadless=false
