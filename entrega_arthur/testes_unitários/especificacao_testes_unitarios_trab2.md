@@ -60,7 +60,7 @@ Os 39 casos de caminhos básicos originais foram preservados com seus nomes e `@
 
 ## 3. Técnica Funcional (Caixa-Preta)
 
-**Referência:** Delamaro, Maldonado & Jino (cap. 2) / Aula 18 — Teste Funcional, seguindo a mesma estrutura de [`Vivian - Documentação Testes/TECNICA_FUNCIONAL.md`](../../Vivian%20-%20Documenta%C3%A7%C3%A3o%20Testes/TECNICA_FUNCIONAL.md).
+**Referência:** Delamaro, Maldonado & Jino (cap. 2) / Aula 18 — Teste Funcional
 
 Os casos foram projetados a partir da especificação usando três critérios:
 1. **Particionamento em classes de equivalência** (domínio de entrada e domínio de saída), acumulando classes válidas e isolando cada classe inválida para evitar mascaramento;
