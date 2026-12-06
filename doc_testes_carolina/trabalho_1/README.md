@@ -3,7 +3,8 @@
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE)  
 **Autora:** Carolina Falcão  
 **Projeto Avaliado:** [Picsou Finance](../../README.md) (Sistema de Gestão Financeira Pessoal e Multicontas Familiar)  
-**Escopo da Entrega:** Trabalho 1
+**Escopo da Entrega:** Trabalho 1  
+**Índice Geral:** [← Voltar para `doc_testes_carolina/`](../README.md)
 
 ---
 
@@ -12,7 +13,7 @@
 Este diretório centraliza o **conjunto completo de evidências técnicas, teóricas e práticas**  do Trabalho 1.
 
 ```
-doc_testes_carolina/
+doc_testes_carolina/trabalho_1/
 │
 ├── README.md                           <-- (Este arquivo) Panorama geral e índice unificado
 │

@@ -3,14 +3,15 @@
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE — 2026.2)  
 **Autora:** Carolina Falcão (Grupo DinDin)  
 **Sistema sob Avaliação:** [Picsou Finance](../../README.md) — Módulo Familiar (`FamilyViewService` & `FamilyService`)  
-**Escopo:** Entrega 2 (Testes Unitários com Dublês, 3 Técnicas de Teste + Mutação, Testes de Integração, Teste de Sistema E2E em Selenium, Inspeção SonarQube e Medidas ISO/IEC 25010 com GQM)
+**Escopo:** Entrega 2 (Testes Unitários com Dublês, 3 Técnicas de Teste + Mutação, Testes de Integração, Teste de Sistema E2E em Selenium, Inspeção SonarQube e Medidas ISO/IEC 25010 com GQM)  
+**Índice Geral:** [← Voltar para `doc_testes_carolina/`](../README.md)
 
 ---
 
 ## 1. Visão Geral da Estrutura de Artefatos
 
 ```text
-doc_testes_carolina_entrega2/
+doc_testes_carolina/trabalho_2/
 ├── README.md                           <-- (Este arquivo) Índice unificado da Entrega 2
 ├── testes_unitarios_e_mutacao/
 │   ├── README.md                       <-- Taxonomia de dublês, CE/AVL/Tabela de Decisão, JaCoCo e PITest (RIP)
