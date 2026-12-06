@@ -3,7 +3,6 @@
 **Disciplina:** Qualidade de Software (COS482) — UFRJ 2026.2  
 **Autor:** Arthur Monteiro Senra  
 **Classe central / Funcionalidade sob teste:** [`TransactionRowMapper.java`](../../backend/src/main/java/com/picsou/imports/TransactionRowMapper.java) integrada ao fluxo completo de importação CSV de transações de investimento (`POST /api/accounts/{id}/transactions/import/preview` e `POST /api/accounts/{id}/transactions/import`).  
-**Referência metodológica:** [`Vivian - Documentação Testes/TESTES_INTEGRACAO_E_SISTEMA.md`](../../Vivian%20-%20Documenta%C3%A7%C3%A3o%20Testes/TESTES_INTEGRACAO_E_SISTEMA.md) e [`docs/conventions/testing.md`](../../docs/conventions/testing.md).
 
 Este documento registra **o que** foi testado em nível de integração (`*IT`), **como** cada fronteira foi construída e **por quê** (decisões arquiteturais e alternativas descartadas). Os testes unitários estão documentados em [`testes_unitários/especificacao_testes_unitarios_trab2.md`](../testes_unitários/especificacao_testes_unitarios_trab2.md).
 
