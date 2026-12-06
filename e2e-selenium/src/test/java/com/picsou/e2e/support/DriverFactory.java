@@ -24,7 +24,7 @@ public final class DriverFactory {
             "--disable-dev-shm-usage",
             "--disable-gpu",
             "--window-size=1440,1000",
-            "--lang=en-US"
+            "--lang=fr-FR"
         );
         options.setAcceptInsecureCerts(true);
 

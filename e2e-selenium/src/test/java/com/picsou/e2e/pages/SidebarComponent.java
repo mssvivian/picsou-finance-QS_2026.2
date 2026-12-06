@@ -13,10 +13,10 @@ public class SidebarComponent extends BasePage {
     private static final By LINK_METAS = By.cssSelector("a[href='/goals']");
     private static final By LINK_FAMILIA = By.cssSelector("a[href='/family']");
     private static final By BOTAO_MENU_CONTA = By.cssSelector(
-        "button[aria-label='Switch profile'], button[aria-label='My account']"
+        "button[aria-label='Changer de profil'], button[aria-label='Mon compte']"
     );
     private static final By ITEM_LOGOUT = By.xpath(
-        "//*[@role='menuitem'][.//span[normalize-space()='Sign out' or normalize-space()='Logout']]"
+        "//*[@role='menuitem'][.//span[normalize-space()='Se déconnecter' or normalize-space()='Déconnexion']]"
     );
 
     public SidebarComponent(WebDriver driver, String baseUrl) {

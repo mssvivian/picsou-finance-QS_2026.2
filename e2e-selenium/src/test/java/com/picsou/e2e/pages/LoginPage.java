@@ -26,7 +26,7 @@ public class LoginPage extends BasePage {
 
     public LoginPage abrir() {
         navegarPara("/login");
-        fixarIdiomaIngles();
+        fixarIdiomaFrances();
         navegarPara("/login");
         esperarVisivel(INPUT_USERNAME);
         return this;

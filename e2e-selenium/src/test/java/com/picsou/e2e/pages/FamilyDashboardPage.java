@@ -12,7 +12,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 public class FamilyDashboardPage extends BasePage {
 
     private static final By SECAO_METAS_COMPARTILHADAS = By.xpath(
-        "//h2[contains(normalize-space(.), 'Shared goals')]"
+        "//h2[contains(normalize-space(.), 'Objectifs partagés')]"
     );
 
     public FamilyDashboardPage(WebDriver driver, String baseUrl) {

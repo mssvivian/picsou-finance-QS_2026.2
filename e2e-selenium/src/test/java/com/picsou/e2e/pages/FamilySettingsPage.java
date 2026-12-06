@@ -6,12 +6,12 @@ import org.openqa.selenium.WebElement;
 
 /**
  * Page Object da página de configurações familiares (/settings/family).
- * Encapsula a alteração do nível de compartilhamento de metas (NONE / ALL / MANUAL).
+ * Interface em francês (idioma padrão do Picsou). Encapsula a alteração do nível de compartilhamento de metas (NONE / ALL / MANUAL).
  */
 public class FamilySettingsPage extends BasePage {
 
     private static final By BOTAO_COMPARTILHAR_TODAS_METAS = By.xpath(
-        "//div[@data-slot='card' and .//*[normalize-space()='Share goals']]//button[normalize-space()='Share all']"
+        "//div[@data-slot='card' and .//*[normalize-space()='Partager des objectifs']]//button[normalize-space()='Tout partager']"
     );
 
     public FamilySettingsPage(WebDriver driver, String baseUrl) {

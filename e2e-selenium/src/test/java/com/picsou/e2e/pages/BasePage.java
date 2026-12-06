@@ -30,8 +30,8 @@ public abstract class BasePage {
         driver.get(baseUrl + caminho);
     }
 
-    protected void fixarIdiomaIngles() {
-        ((JavascriptExecutor) driver).executeScript("window.localStorage.setItem('picsou-locale', 'en');");
+    protected void fixarIdiomaFrances() {
+        ((JavascriptExecutor) driver).executeScript("window.localStorage.setItem('picsou-locale', 'fr');");
     }
 
     protected WebElement esperarVisivel(By localizador) {

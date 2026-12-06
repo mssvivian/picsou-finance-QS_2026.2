@@ -12,7 +12,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 public class GoalsPage extends BasePage {
 
     private static final By BOTAO_NOVA_META = By.xpath(
-        "//button[contains(normalize-space(.), 'New goal') or contains(normalize-space(.), 'New Goal')]"
+        "//button[contains(normalize-space(.), 'Nouvel objectif')]"
     );
     private static final By DIALOGO_FORM = By.cssSelector("[role='dialog'] form");
     private static final By INPUT_NOME = By.id("goal-name");

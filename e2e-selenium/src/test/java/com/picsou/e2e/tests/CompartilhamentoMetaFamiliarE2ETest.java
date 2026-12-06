@@ -74,7 +74,7 @@ class CompartilhamentoMetaFamiliarE2ETest {
     void criarMetaECompartilharComoAll_deveExibirMetaNoPainelFamiliarDoOutroMembro() {
         String nomeMeta = "Reserva Familiar E2E " + (Instant.now().getEpochSecond() % 100000);
         String valorAlvo = "25000";
-        // O componente DateInput expande automaticamente anos de 2 dígitos (28 -> 2028) ao digitar
+        // Formato fr-FR (jj/mm/aa). O componente DateInput expande automaticamente anos de 2 dígitos (28 -> 2028) ao digitar
         String prazo = "12/12/28";
 
         // 1. Login como administradora (Carolina)
@@ -105,7 +105,7 @@ class CompartilhamentoMetaFamiliarE2ETest {
 
         assertTrue(
             settingsPage.compartilhamentoTodasAsMetasEstaAtivo(),
-            "O botão 'Share all' de metas deveria permanecer ativo após salvar"
+            "O botão 'Tout partager' de metas deveria permanecer ativo após salvar"
         );
 
         // 4. Logout da administradora pela interface
@@ -139,7 +139,7 @@ class CompartilhamentoMetaFamiliarE2ETest {
         );
         assertTrue(
             textoCard.contains("25") && textoCard.contains("000"),
-            "O card da meta deveria exibir o valor alvo de 25.000, mas exibiu: " + textoCard
+            "O card da meta deveria exibir o valor alvo de 25 000,00 €, mas exibiu: " + textoCard
         );
     }
 }
