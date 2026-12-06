@@ -20,14 +20,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TransactionRowMapperTest {
@@ -43,8 +48,9 @@ class TransactionRowMapperTest {
 
     @BeforeEach
     void setUp() {
-        defaultAccount = new Account();
-        defaultAccount.setCurrency("EUR");
+        defaultAccount = Account.builder()
+            .currency("EUR")
+            .build();
 
         defaultDialect = new CsvDialect(',', DecimalStyle.DOT, "yyyy-MM-dd");
     }
@@ -56,11 +62,11 @@ class TransactionRowMapperTest {
     private void mockResolvedInstrument() {
         InstrumentFieldResolver.ResolvedInstrument inst =
             new InstrumentFieldResolver.ResolvedInstrument("AAPL", "Apple Inc.", "Apple Inc. (AAPL)");
-        when(instrumentFieldResolver.resolve(anyString(), anyString())).thenReturn(inst);
+        when(instrumentFieldResolver.resolve(any(), any())).thenReturn(inst);
     }
 
-  // GRUPO DE TESTES 1: MÉTODO map(...)
-    
+    // GRUPO DE TESTES 1: MÉTODO map(...)
+
     @Test
     @DisplayName("01. map: Caminho Feliz com todos os campos válidos")
     void test01_map_success_allFieldsValid() {
@@ -69,58 +75,68 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertNotNull(tx);
-        assertEquals(LocalDate.of(2026, 3, 15), tx.getDate());
-        assertEquals(TransactionType.BUY, tx.getTxType());
-        assertEquals("USD", tx.getNativeCurrency());
-        assertEquals(new BigDecimal("10"), tx.getQuantity());
-        assertEquals(new BigDecimal("5.00"), tx.getFees());
+        assertThat(tx).isNotNull();
+        assertThat(tx.getAccount()).isSameAs(defaultAccount);
+        assertThat(tx.getDate()).isEqualTo(LocalDate.of(2026, 3, 15));
+        assertThat(tx.getDescription()).isEqualTo("Apple Inc. (AAPL)");
+        assertThat(tx.getAmount()).isEqualByComparingTo("-1505.00");
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
+        assertThat(tx.getTicker()).isEqualTo("AAPL");
+        assertThat(tx.getName()).isEqualTo("Apple Inc.");
+        assertThat(tx.getQuantity()).isEqualByComparingTo("10");
+        assertThat(tx.getPricePerUnit()).isEqualByComparingTo("150.00");
+        assertThat(tx.getFees()).isEqualByComparingTo("5.00");
+        assertThat(tx.isManual()).isTrue();
+        assertThat(tx.getNativeCurrency()).isEqualTo("USD");
+
+        verify(instrumentFieldResolver).resolve("AAPL", "Apple Inc.");
+        verifyNoMoreInteractions(instrumentFieldResolver);
     }
-    
+
     @Test
     @DisplayName("02. map: date == null deve lançar IllegalArgumentException")
     void test02_map_dateNull_throwsException() {
         List<String> row = Arrays.asList("", "BUY", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing date", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing date");
+        verifyNoInteractions(instrumentFieldResolver);
     }
-    
+
     @Test
     @DisplayName("03. map: quantity == null deve lançar IllegalArgumentException")
     void test03_map_quantityNull_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing or non-positive quantity", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing or non-positive quantity");
+        verifyNoInteractions(instrumentFieldResolver);
     }
-    
+
     @Test
     @DisplayName("04. map: quantity <= 0 (zero) deve lançar IllegalArgumentException")
     void test04_map_quantityZero_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "0", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing or non-positive quantity", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing or non-positive quantity");
+        verifyNoInteractions(instrumentFieldResolver);
     }
-    
+
     @Test
     @DisplayName("05. map: quantity <= 0 (negativo) deve lançar IllegalArgumentException")
     void test05_map_quantityNegative_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "-5", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing or non-positive quantity", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing or non-positive quantity");
+        verifyNoInteractions(instrumentFieldResolver);
     }
-    
+
     @Test
     @DisplayName("06. map: fees == null deve assumir BigDecimal.ZERO")
     void test06_map_feesNull_defaultsToZero() {
@@ -129,25 +145,25 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(BigDecimal.ZERO, tx.getFees());
+        assertThat(tx.getFees()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(tx.getAmount()).isEqualByComparingTo("-1500.00");
     }
-    
+
     @Test
     @DisplayName("07. map: fees < 0 deve lançar IllegalArgumentException")
     void test07_map_feesNegative_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "10", "150.00", "-2.00", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Fees cannot be negative", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Fees cannot be negative");
+        verifyNoInteractions(instrumentFieldResolver);
     }
 
     @Test
     @DisplayName("08. map: currency vazia deve herdar moeda da conta")
     void test08_map_currencyBlank_defaultsToAccountCurrency() {
         mockResolvedInstrument();
-        // Define o valor diretamente no objeto real em vez de usar when(...)
         defaultAccount.setCurrency("EUR");
 
         List<String> row = Arrays.asList(
@@ -156,24 +172,24 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertNotNull(tx);
-        assertEquals("EUR", tx.getNativeCurrency());
+        assertThat(tx).isNotNull();
+        assertThat(tx.getNativeCurrency()).isEqualTo("EUR");
     }
-    
+
     @Test
     @DisplayName("09. map: instrument == null deve lançar IllegalArgumentException")
     void test09_map_instrumentNull_throwsException() {
-        when(instrumentFieldResolver.resolve(anyString(), anyString())).thenReturn(null);
+        when(instrumentFieldResolver.resolve(any(), any())).thenReturn(null);
         List<String> row = Arrays.asList("2026-03-15", "BUY", "UNKNOWN", "Unknown", "10", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing ticker/ISIN", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing ticker/ISIN");
+        verify(instrumentFieldResolver).resolve("UNKNOWN", "Unknown");
     }
 
     // GRUPO DE TESTES 2: método resolveSide()
-    
+
     @Test
     @DisplayName("10. resolveSide: sideCell preenchido encontra correspondência no sideValueMap")
     void test10_resolveSide_sideValueMap_hit() {
@@ -183,7 +199,8 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, map, false, defaultAccount);
 
-        assertEquals(TransactionType.BUY, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
+        assertThat(tx.getAmount()).isEqualByComparingTo("-1500.00");
     }
 
     @Test
@@ -195,9 +212,10 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, map, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
+        assertThat(tx.getAmount()).isEqualByComparingTo("1500.00");
     }
-    
+
     @Test
     @DisplayName("12. resolveSide: lower.equals('s') resulta em SELL")
     void test12_resolveSide_tokenExactS_returnsSell() {
@@ -206,7 +224,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
     }
 
     @Test
@@ -217,7 +235,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
     }
 
     @Test
@@ -228,7 +246,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
     }
 
     @Test
@@ -239,7 +257,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
     }
 
     @Test
@@ -250,7 +268,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.BUY, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
     }
 
     @Test
@@ -261,9 +279,9 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.BUY, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
     }
-    
+
     @Test
     @DisplayName("18. resolveSide: lower contém 'buy' resulta em BUY")
     void test18_resolveSide_tokenContainsBuy_returnsBuy() {
@@ -272,7 +290,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.BUY, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
     }
 
     @Test
@@ -283,7 +301,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.BUY, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
     }
 
     @Test
@@ -294,7 +312,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
     }
 
     @Test
@@ -305,7 +323,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.BUY, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.BUY);
     }
 
     @Test
@@ -316,7 +334,7 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(TransactionType.SELL, tx.getTxType());
+        assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
     }
 
     @Test
@@ -324,10 +342,10 @@ class TransactionRowMapperTest {
     void test23_resolveSide_blankSideCell_nullAmount_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Cannot determine BUY/SELL", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Cannot determine BUY/SELL");
+        verifyNoInteractions(instrumentFieldResolver);
     }
 
     @Test
@@ -335,14 +353,14 @@ class TransactionRowMapperTest {
     void test24_resolveSide_unrecognizedSideCell_nullAmount_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "Transfer", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Cannot determine BUY/SELL", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Cannot determine BUY/SELL");
+        verifyNoInteractions(instrumentFieldResolver);
     }
 
-     // GRUPO DE TESTES 3: método resolvePrice()
-    
+    // GRUPO DE TESTES 3: método resolvePrice()
+
     @Test
     @DisplayName("25. resolvePrice: price presente e positivo é retornado diretamente")
     void test25_resolvePrice_explicitPositivePrice_returned() {
@@ -351,7 +369,8 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(new BigDecimal("150.00"), tx.getPricePerUnit());
+        assertThat(tx.getPricePerUnit()).isEqualByComparingTo("150.00");
+        assertThat(tx.getAmount()).isEqualByComparingTo("-1500.00");
     }
 
     @Test
@@ -359,10 +378,10 @@ class TransactionRowMapperTest {
     void test26_resolvePrice_negativePrice_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "10", "-10.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Unit price cannot be negative", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Unit price cannot be negative");
+        verifyNoInteractions(instrumentFieldResolver);
     }
 
     @Test
@@ -370,10 +389,10 @@ class TransactionRowMapperTest {
     void test27_resolvePrice_missingPriceAndAmount_throwsException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "10", "", "0", "USD", "");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing unit price (or amount)", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing unit price (or amount)");
+        verifyNoInteractions(instrumentFieldResolver);
     }
 
     @Test
@@ -385,7 +404,8 @@ class TransactionRowMapperTest {
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
         BigDecimal expected = new BigDecimal("1000.00").divide(new BigDecimal("10"), 8, RoundingMode.HALF_UP);
-        assertEquals(expected, tx.getPricePerUnit());
+        assertThat(tx.getPricePerUnit()).isEqualTo(expected);
+        assertThat(tx.getAmount()).isEqualByComparingTo("-1015.00");
     }
 
     @Test
@@ -397,7 +417,8 @@ class TransactionRowMapperTest {
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, true, defaultAccount);
 
         BigDecimal expected = new BigDecimal("100.00").divide(new BigDecimal("10"), 8, RoundingMode.HALF_UP);
-        assertEquals(expected, tx.getPricePerUnit());
+        assertThat(tx.getPricePerUnit()).isEqualTo(expected);
+        assertThat(tx.getAmount()).isEqualByComparingTo("-105.00");
     }
 
     @Test
@@ -409,21 +430,21 @@ class TransactionRowMapperTest {
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, true, defaultAccount);
 
         BigDecimal expected = new BigDecimal("100.00").divide(new BigDecimal("10"), 8, RoundingMode.HALF_UP);
-        assertEquals(expected, tx.getPricePerUnit());
+        assertThat(tx.getPricePerUnit()).isEqualTo(expected);
+        assertThat(tx.getAmount()).isEqualByComparingTo("95.00");
     }
 
     // GRUPO DE TESTES 4: método cell()
-    
+
     @Test
     @DisplayName("31. cell: índice mapeado como nulo retorna null com segurança")
     void test31_cell_nullIndex_returnsNullSafely() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "-1500.00");
         ColumnMappingDto mapping = new ColumnMappingDto(null, 1, 2, 3, 4, 5, 6, 7, 8);
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, mapping, defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing date", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, mapping, defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing date");
     }
 
     @Test
@@ -432,10 +453,9 @@ class TransactionRowMapperTest {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "-1500.00");
         ColumnMappingDto mapping = new ColumnMappingDto(-1, 1, 2, 3, 4, 5, 6, 7, 8);
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, mapping, defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing date", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(row, mapping, defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing date");
     }
 
     @Test
@@ -444,10 +464,9 @@ class TransactionRowMapperTest {
         List<String> shortRow = Arrays.asList("2026-03-15", "BUY");
         ColumnMappingDto mapping = new ColumnMappingDto(0, 1, 5, 3, 4, 5, 6, 7, 8);
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(shortRow, mapping, defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing or non-positive quantity", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(shortRow, mapping, defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing or non-positive quantity");
     }
 
     @Test
@@ -455,10 +474,9 @@ class TransactionRowMapperTest {
     void test34_cell_nullElementInList_returnsNull() {
         List<String> rowWithNull = Arrays.asList(null, "BUY", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(rowWithNull, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertEquals("Missing date", ex.getMessage());
+        assertThatThrownBy(() -> mapper.map(rowWithNull, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Missing date");
     }
 
     @Test
@@ -469,22 +487,22 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals("USD", tx.getNativeCurrency());
-        assertEquals(LocalDate.of(2026, 3, 15), tx.getDate());
+        assertThat(tx.getNativeCurrency()).isEqualTo("USD");
+        assertThat(tx.getDate()).isEqualTo(LocalDate.of(2026, 3, 15));
+        verify(instrumentFieldResolver).resolve("AAPL", "Apple");
     }
 
-     // GRUPO DE TESTES 5: parseDecimal e parseDate
-    
+    // GRUPO DE TESTES 5: parseDecimal e parseDate
+
     @Test
     @DisplayName("36. parseDecimal: string alfanumérica inválida lança NumberFormatException encapsulada")
     void test36_parseDecimal_malformedString_throwsIllegalArgumentException() {
         List<String> row = Arrays.asList("2026-03-15", "BUY", "AAPL", "Apple Inc.", "dez_acoes", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertTrue(ex.getMessage().contains("Invalid quantity 'dez_acoes'"));
-        assertTrue(ex.getCause() instanceof NumberFormatException);
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Invalid quantity 'dez_acoes'")
+            .hasCauseInstanceOf(NumberFormatException.class);
     }
 
     @Test
@@ -495,7 +513,8 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(new BigDecimal("15.75"), tx.getQuantity());
+        assertThat(tx.getQuantity()).isEqualByComparingTo("15.75");
+        assertThat(tx.getAmount()).isEqualByComparingTo("-2362.50");
     }
 
     @Test
@@ -503,10 +522,10 @@ class TransactionRowMapperTest {
     void test38_parseDate_malformedDate_throwsIllegalArgumentException() {
         List<String> row = Arrays.asList("2026/03/15", "BUY", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "-1500.00");
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-            mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount)
-        );
-        assertTrue(ex.getMessage().contains("Invalid date '2026/03/15'"));
+        assertThatThrownBy(() -> mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Invalid date '2026/03/15'")
+            .hasCauseInstanceOf(DateTimeParseException.class);
     }
 
     @Test
@@ -517,6 +536,6 @@ class TransactionRowMapperTest {
 
         Transaction tx = mapper.map(row, defaultMapping(), defaultDialect, null, false, defaultAccount);
 
-        assertEquals(LocalDate.of(2026, 12, 31), tx.getDate());
+        assertThat(tx.getDate()).isEqualTo(LocalDate.of(2026, 12, 31));
     }
 }
