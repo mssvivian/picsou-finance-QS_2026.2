@@ -1,83 +1,44 @@
-# Medidas dos Atributos de Qualidade — ISO/IEC 25010 (Framework GQM)
+# Medidas dos Atributos de Qualidade — ISO/IEC 25010:2023
 
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE)  
 **Autora:** Carolina Falcão  
-**Sistema sob Avaliação:** Picsou Finance (Módulo de Visão Familiar e Compartilhamento — `FamilyViewService` / `FamilyService`)  
-**Escopo da Entrega:** Trabalho 2 (Seção pronta para consolidação no Google Docs do Grupo DinDin)  
+**Sistema sob Avaliação:** Picsou Finance — Módulo Familiar (`FamilyViewService` / `FamilyService`)  
 **Link Geral:** [← Voltar ao Índice da Entrega 2](../README.md)
 
 ---
 
-## 1. Premissas Metodológicas e Rigor Conceitual
+## 1. Escala de Prioridade e Abordagem Prescritiva
 
-Seguindo rigorosamente as diretrizes da disciplina (Aulas 4, 5, 27 e 28):
+A avaliação abaixo classifica **todas as 9 características da norma ISO/IEC 25010:2023** sob abordagem **prescritiva** — definindo **como o sistema deveria ser** em um software de gestão financeira familiar multimembro, e **não** descrevendo como está implementado atualmente.
 
-1. **Abordagem Prescritiva (Como o Sistema DEVE Ser):** As especificações abaixo estabelecem **metas e critérios de qualidade desejados** para um sistema financeiro familiar seguro e confiável — e **não** uma descrição de como o código atual do Picsou Finance foi implementado.
-2. **Distinção entre Segurança (*Security*) e *Safety*:** Neste documento, a característica **Segurança** da ISO/IEC 25010 refere-se estritamente à proteção de ativos informacionais (saldos bancários, metas, tokens de sessão) contra acesso, modificação ou divulgação indevida (*Confidencialidade*, *Integridade*, *Autenticidade* e *Responsabilização*), não devendo ser confundida com *Safety* (prevenção de danos físicos à vida, saúde ou bens materiais).
-3. **Separação Formal entre Medida, Métrica e Indicador:**
-   * **Medida:** Valor bruto obtido diretamente de uma observação ou execução (ex.: *"0 recursos privados retornados na suíte de 32 testes"*).
-   * **Métrica:** Método/fórmula de quantificação acompanhada de sua unidade e escala (ex.: *"Taxa de vazamento de recursos privados = (recursos retornados com `NONE` ou não autorizados / total de recursos privados) × 100, em %"*).
-   * **Indicador:** Métrica comparada a um limiar ou faixa de decisão gerencial (ex.: *"Verde: 0%; Vermelho (bloqueia release): > 0%"*).
-4. **Respeito às Escalas de Medição:**
-   * **Absoluta / Razão:** Admitem contagens exatas, proporções e médias (ex.: número de vazamentos, tempo de resposta em ms, percentual de cobertura).
-   * **Ordinal:** Estabelecem apenas relação de ordem sem distância uniforme entre níveis (ex.: severidade `Info < Baixa < Média < Alta < Crítica`). **Nunca se calcula média aritmética** sobre escalas ordinais; aplicam-se apenas contagem por categoria, moda, mediana ou pior caso (máximo).
-   * **Nominal:** Classificam categorias sem ordem (ex.: tipo de falha de autorização).
+**Escala ordinal de prioridade adotada pelo grupo:**
+* **Nível 1 — Baixa:** impacto limitado, com alternativa simples para o usuário.
+* **Nível 2 — Média:** impacto secundário ou esforço adicional aceitável.
+* **Nível 3 — Alta:** requisito importante para um fluxo frequente ou evolução sustentável.
+* **Nível 4 — Crítica:** critério indispensável para fluxo essencial, correção monetária ou proteção de dados financeiros sensíveis.
+* **N/A — Não aplicável:** característica fora do escopo do produto (com justificativa explícita).
+
+> **Rigor de escala:** trata-se de uma **escala ordinal** (`1 < 2 < 3 < 4`), que estabelece ordem de prioridade sem distância numérica uniforme — portanto, **não se calcula média aritmética** sobre os níveis.
 
 ---
 
-## 2. Característica Principal: Segurança (*Security*) — Subcaracterísticas: Confidencialidade, Integridade e Autenticidade
+## 2. Classificação das 9 Características da ISO/IEC 25010:2023
 
-### 2.1 Definição da Meta GQM (Goal)
-
-| Dimensão do GQM | Especificação |
-| :--- | :--- |
-| **Objeto** | Módulo de Gestão e Visão Familiar (API `/api/family/**`, painel compartilhado e ativação de membros) do Picsou Finance |
-| **Propósito** | Especificar requisitos mensuráveis e avaliar a aderência do controle de privacidade |
-| **Foco de Qualidade** | **Segurança** (Confidencialidade no compartilhamento entre membros, Integridade na revogação de acesso e Autenticidade na emissão de tokens/sessões) |
-| **Ponto de Vista** | Engenheiro de Qualidade e Usuário Membro da Família (titular dos dados financeiros) |
-| **Contexto** | Ambiente doméstico multimembro onde dados financeiros sensíveis coexistem sob políticas de compartilhamento (`NONE`, `ALL`, `MANUAL`) |
-
-### 2.2 Matriz GQM (Questões → Métricas → Escalas → Indicadores Prescritivos)
-
-| ID | Questão (GQM) | Métrica (Fórmula e Unidade) | Escala | Medida (Exemplo de Coleta) | Indicador Prescritivo (Limiar de Aceitação) |
-| :---: | :--- | :--- | :---: | :--- | :--- |
-| **Q1** | **Confidencialidade:** Recursos marcados como privados (`NONE`), sem configuração ou fora da lista `MANUAL` podem ser expostos a outro membro da família? | **Taxa de Exposição Indevida de Recursos Privados ($TEI$):**<br>$$TEI = \frac{N_{\text{privados expostos}}}{N_{\text{privados testados}}} \times 100\ (\%)$$ | Razão (%) | Contagem de contas/metas privadas presentes na resposta de `/api/family/dashboard` ou `/api/family/goals/{id}/contributions` | **Meta obrigatória:** $TEI = 0\%$ (qualquer valor $> 0\%$ constitui defeito crítico bloqueante de release) |
-| **Q2** | **Integridade de Revogação:** Após um titular revogar o compartilhamento (`ALL`/`MANUAL` $\rightarrow$ `NONE`), quanto tempo leva para o acesso ser efetivamente bloqueado? | **Latência de Efetivação de Revogação ($LER$):**<br>$$LER = t_{\text{bloqueio efetivo}} - t_{\text{confirmação da revogação}}\ (\text{segundos})$$ | Razão (s) | Intervalo entre o `PUT /api/family/sharing` (`NONE`) e a primeira requisição subsequente negada | **Meta obrigatória:** $LER = 0\text{ s}$ (revogação síncrona/imediata na próxima leitura; proibido servir cache obsoleto) |
-| **Q3** | **Conformidade de Contrato de Autorização:** Requisições não autorizadas a recursos familiares respondem com o código semântico correto de acesso negado (`403 Forbidden`), sem expor erro interno (`500`) nem *stack trace*? | **Índice de Respostas Semânticas de Autorização ($IRSA$):**<br>$$IRSA = \frac{N_{\text{respostas HTTP 403 válidas}}}{N_{\text{tentativas não autorizadas}}} \times 100\ (\%)$$ | Razão (%) | Quantidade de respostas HTTP `403` sem *stack trace* nos testes de integração HTTP | **Meta obrigatória:** $IRSA = 100\%$ *(Nota: nos testes de integração da Entrega 2 identificou-se desvio real neste indicador — `GlobalExceptionHandler` devolve HTTP `500` para `AccessDeniedException`)* |
-| **Q4** | **Qualidade Estática de Segurança/Confiabilidade:** Qual é o pior nível de severidade de apontamentos abertos em rotinas de autenticação/ativação familiar? | **Severidade Máxima Aberta ($SMA$):**<br>Máximo na ordem `{Nenhuma < Info < Baixa < Média < Alta < Crítica/Blocker}` | **Ordinal** *(sem média aritmética)* | Classificação do apontamento mais grave aberto no SonarQube na classe inspecionada | **Meta obrigatória:** $SMA \le \text{Baixa}$ (zero apontamentos `Média`, `Alta` ou `Blocker` abertos em produção; decisão por pior caso e contagem por faixa, jamais média) |
-| **Q5** | **Autenticidade (Proteção contra Força Bruta):** O mecanismo de login bloqueia tentativas excessivas consecutivas originadas de um mesmo cliente? | **Limite de Tentativas Consecutivas sem Bloqueio ($LTC$):**<br>Número máximo de tentativas falhas antes de HTTP `429 Too Many Requests` (contagem) | Absoluta (tentativas) | Número de requisições `POST /api/auth/login` inválidas até o primeiro `429` | **Meta obrigatória:** $3 \le LTC \le 10$ tentativas por janela de bloqueio (equilibra contenção de força bruta sem inviabilizar erros legítimos de digitação) |
+| Característica (ISO/IEC 25010:2023) | Prioridade e justificativa | Meta prescritiva (como o sistema deve ser) |
+| :--- | :--- | :--- |
+| **Adequação funcional** | **4 — Crítica.** O painel familiar consolida patrimônio líquido compartilhado, cotas de co-propriedade (`account_ownership`), empréstimos (`LOAN`) e progresso de metas. Qualquer erro aritmético ou omissão distorce decisões financeiras da família. | Cálculos de saldo ponderado por cota, patrimônio líquido compartilhado e soma de aportes devem apresentar desvio monetário absoluto máximo de **≤ 0,01 EUR** (0,00 EUR em valores exatos), respeitando rigorosamente os níveis `NONE`, `ALL` e `MANUAL` e excluindo contas excluídas logicamente. |
+| **Segurança (*Security*)** | **4 — Crítica.** O módulo manipula dados financeiros privados de múltiplos membros convivendo na mesma instância, além de tokens de ativação e recuperação de senha. Vazamento entre membros compromete diretamente a confiança no produto. | **0%** de recursos privados (`NONE`, sem configuração ou fora de `MANUAL`) expostos a outros membros; revogação de compartilhamento (`ALL`/`MANUAL` → `NONE`) efetivada **imediatamente (0 s)** na leitura seguinte; respostas não autorizadas devem retornar estritamente **HTTP 403 Forbidden** (sem `500` nem *stack trace* — desvio real registrado na [Issue #25](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/25)); proteção contra força bruta no login bloqueando após **3 a 10 tentativas** consecutivas; tokens gerados com `SecureRandom` reutilizado. |
+| **Confiabilidade** | **3 — Alta.** Configurações de compartilhamento, metas compartilhadas e aportes manuais precisam persistir de forma íntegra e previsível entre sessões e recargas, mesmo com múltiplos familiares atuando simultaneamente. | Alterações de nível de compartilhamento e criação de metas devem permanecer consistentes após logout/login de outro membro; múltiplos membros devem conseguir registrar aportes na mesma meta no mesmo mês sem erro de integridade (desvio real registrado na [Issue #26](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/26)). |
+| **Capacidade de interação** | **3 — Alta.** Usuários domésticos não técnicos precisam criar metas, configurar privacidade (`Privé` / `Tout partager` / `Sélectionner`) e realizar login sem fricção ou comportamento inesperado nos campos. | Fluxos principais (criar meta, ativar compartilhamento e visualizar no painel familiar) concluídos sem ajuda em **≤ 3 minutos**; campos de formulário (como datas em `DateInput`) devem aceitar digitação natural com 4 dígitos no ano sem corromper o texto (desvio real registrado na [Issue #27](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/27)) e logins derivados devem ser exibidos ao usuário ([Issue #18](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/18)). |
+| **Manutenibilidade** | **3 — Alta.** As regras de compartilhamento e co-propriedade têm alta complexidade ciclomática (`FamilyViewService`, $V(G) = 14$) e sofrem evolução frequente; sem testes fortes e código limpo, cada mudança gera regressões caras. | Cobertura estrutural **≥ 80% em todas-arestas (JaCoCo)** e **escore de mutação ≥ 80% (PITest)** nas classes críticas; **0 apontamentos** de severidade Média ou superior no SonarQube nas classes mantidas (`FamilyService`: 4 → 0 issues). |
+| **Eficiência de desempenho** | **3 — Alta.** O painel familiar agrega contas, metas, cotas e aportes de todos os membros da família em uma única tela frequentemente acessada. | O carregamento de `GET /api/family/dashboard` deve responder em **≤ 2 s (P95)** para famílias com até 10 membros e 100 contas, evitando consultas *N+1* (buscas de cotas em lote via cláusula `IN`). |
+| **Compatibilidade** | **2 — Média.** O módulo familiar consome internamente a API REST do próprio Picsou e renderiza no navegador web, com baixa dependência de integrações externas diretas. | Respostas JSON de `/api/family/**` devem manter contrato consistente entre backend e frontend, funcionando nos navegadores desktop modernos (Chrome, Firefox) e respeitando os idiomas suportados (`fr`, `en`, `de`, `es`). |
+| **Flexibilidade** | **2 — Média.** Como software *self-hosted*, precisa rodar de forma previsível em ambientes domésticos distintos (Docker Compose ou execução local com PostgreSQL 16 e Java 21). | O módulo deve inicializar e passar a suíte automatizada de forma idêntica em Linux, macOS e Windows via Docker, sem depender de configurações manuais específicas de sistema operacional. |
+| **Segurança operacional (*Safety*)** | **N/A — Não aplicável.** O Picsou Finance é um sistema de acompanhamento financeiro pessoal e não controla equipamentos físicos nem oferece risco à vida, saúde ou integridade física. | Não se aplica ao escopo atual. Deve ser reavaliada apenas caso o produto passe a operar em domínio com risco físico (*safety-critical*). |
 
 ---
 
-## 3. Característica Complementar: Adequação Funcional (Corretude) e Manutenibilidade
+## 3. Trade-offs Explícitos entre Características
 
-### 3.1 Meta GQM Complementar
-* **Objeto:** Cálculo de consolidação patrimonial familiar e estrutura do código de serviços familiares.
-* **Propósito:** Assegurar exatidão aritmética monetária e sustentabilidade da evolução do código.
-* **Foco de Qualidade:** Adequação Funcional (*Corretude Funcional*) e Manutenibilidade (*Testabilidade* e *Modificabilidade*).
-* **Ponto de Vista:** Equipe de Engenharia e Mantenedores do Picsou Finance.
-* **Contexto:** Evolução contínua de regras de co-propriedade (`account_ownership`), empréstimos e compartilhamento de metas.
-
-### 3.2 Matriz GQM Complementar
-
-| ID | Questão (GQM) | Métrica (Fórmula e Unidade) | Escala | Medida (Exemplo de Coleta) | Indicador Prescritivo (Limiar de Aceitação) |
-| :---: | :--- | :--- | :---: | :--- | :--- |
-| **Q6** | **Corretude Funcional:** Os cálculos de patrimônio líquido compartilhado e saldo ponderado por cota apresentam divergência de arredondamento em relação ao valor exato esperado? | **Desvio Monetário Absoluto Máximo ($DMAM$):**<br>$$DMAM = \max_i |V_{\text{calculado},i} - V_{\text{especificado},i}|\ (\text{EUR})$$ | Razão (EUR) | Diferença máxima observada entre saldo calculado e oráculo da especificação | **Meta obrigatória:** $DMAM \le 0{,}01\text{ EUR}$ (e $0{,}00\text{ EUR}$ em valores sem dízima) |
-| **Q7** | **Testabilidade (Eficácia da Suíte):** Os testes automatizados das classes críticas de negócio exercitam desvios e detectam defeitos injetados? | **Cobertura de Arestas ($CA$)** e **Escore de Mutação ($EM$):**<br>$$EM = \frac{M_{\text{mortos}}}{M_{\text{gerados}} - M_{\text{equivalentes}}} \times 100\ (\%)$$ | Razão (%) | Relatórios JaCoCo (`BRANCH`) e PITest (`Mutation Coverage`) | **Meta obrigatória:** $CA \ge 80\%$ e $EM \ge 80\%$ em toda classe crítica ($V(G) \ge 10$) |
-| **Q8** | **Manutenibilidade (Modificabilidade):** A complexidade estrutural e a dívida técnica de código estão sob controle para futuras alterações? | **Complexidade Ciclomática por Método ($V(G)$)** e **Tempo Estimado de Remediação (Dívida Técnica, em min)** | Absoluta / Razão (min) | Valor $V(G)$ por método e *Effort* reportado pelo SonarQube | **Meta desejada:** $V(G) \le 10$ por método (métodos acima de 10 entram em fila prioritária de refatoração/cobertura reforçada) e Dívida Técnica $= 0\text{ min}$ nas classes refatoradas |
-
----
-
-## 4. Análise Explícita de Trade-offs entre Características (ISO/IEC 25010)
-
-Projetar qualidade exige explicitar conflitos entre atributos — melhorar um atributo frequentemente impõe custo a outro:
-
-1. **Segurança (Confidencialidade / Integridade de Revogação) $\times$ Eficiência de Desempenho:**
-   * *Conflito:* Introduzir *cache* no resultado de `getFamilyDashboard` reduziria o tempo de resposta e o número de consultas SQL (melhorando *Eficiência de Desempenho*). Contudo, se um membro alternar seu compartilhamento de `ALL` para `NONE`, um cache sem invalidação imediata violaria o indicador **Q2** ($LER = 0\text{ s}$) e degradaria *Confidencialidade* e *Corretude Funcional* ao servir dados financeiros revogados.
-   * *Decisão prescritiva:* Em um sistema financeiro pessoal, **Confidencialidade tem precedência sobre latência mínima** — o sistema deve priorizar consultas em lote eficientes (ex.: `sharesFor` em único `IN`) em vez de cachear respostas sensíveis com TTL demorado.
-2. **Segurança (Autenticidade / *Rate Limiting*) $\times$ Usabilidade (Operabilidade):**
-   * *Conflito:* Um limite de tentativas muito baixo no login (ex.: $LTC = 2$) aumenta a barreira contra ataques de força bruta, mas causa bloqueios frequentes em usuários legítimos que trocam de conta em um computador familiar compartilhado (como observado na Execução 1 do teste manual da Entrega 1).
-   * *Decisão prescritiva:* Adotar a faixa $3 \le LTC \le 10$ (**Q5**) com mensagem clara indicando o tempo restante de espera, equilibrando segurança e experiência de uso.
-3. **Segurança (Criptografia / PRNG Criptográfico) $\times$ Manutenibilidade e Eficiência de Recursos:**
-   * *Conflito:* Instanciar `new SecureRandom()` a cada geração de token de ativação/recuperação de senha (apontado pelo SonarQube `java:S2119` em `FamilyService`) gera desperdício de entropia/recursos do SO e degrada confiabilidade/desempenho sob carga, enquanto usar `java.util.Random` seria mais rápido mas quebraria *Segurança (Autenticidade)* por previsibilidade dos tokens.
-   * *Decisão prescritiva:* Reutilizar uma única instância estática *thread-safe* de `SecureRandom`, preservando segurança criptográfica sem penalizar eficiência.
+1. **Segurança (4 — Crítica) × Eficiência de desempenho (3 — Alta):** cachear o retorno de `getFamilyDashboard` reduziria a latência, mas poderia exibir dados revogados após a troca `ALL → NONE`. Como Segurança é **Crítica**, a revogação imediata prevalece sobre latência mínima (otimiza-se com consultas em lote em vez de cache com TTL longo).
+2. **Segurança (4 — Crítica) × Capacidade de interação (3 — Alta):** o *rate limiting* no login protege contra força bruta, mas limites muito rígidos dificultam a troca rápida de contas familiares no mesmo dispositivo; a faixa de 3 a 10 tentativas equilibra proteção e fluidez de uso.
