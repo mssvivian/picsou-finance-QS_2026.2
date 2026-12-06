@@ -2,7 +2,7 @@
 
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE)  
 **Autora:** Carolina Falcão  
-**Suíte de Integração:** [`FamilyViewServiceIT.java`](../../backend/src/test/java/com/picsou/service/FamilyViewServiceIT.java) (**8 cenários: 7 passando + 1 defeito real reproduzido**)  
+**Suíte de Integração:** [`FamilyViewServiceIT.java`](../../../backend/src/test/java/com/picsou/service/FamilyViewServiceIT.java) (**8 cenários: 7 passando + 1 defeito real reproduzido**)  
 **Stack:** `@SpringBootTest` + `MockMvc` + **Testcontainers (`postgres:16-alpine`)** + **Flyway (V1–V79)**  
 **Link Geral:** [← Voltar ao Índice da Entrega 2](../README.md)
 
@@ -44,7 +44,7 @@ Foi adotada a estratégia **Bottom-Up** (*de baixo para cima*):
 
 ### 3.1 Defeito Real #1: `GlobalExceptionHandler` converte `AccessDeniedException` em HTTP `500` em vez de `403 Forbidden`
 * **Fronteira afetada:** `FamilyViewController` $\leftrightarrow$ `FamilyViewService` $\leftrightarrow$ `GlobalExceptionHandler` $\leftrightarrow$ Spring Security.
-* **Causa raiz:** `FamilyViewService.getGoalContributions(...)` lança `org.springframework.security.access.AccessDeniedException("Goal not accessible")` quando um não-dono tenta consultar aportes de uma meta privada (`NONE` ou `MANUAL` não compartilhada). Contudo, [`GlobalExceptionHandler.java`](../../backend/src/main/java/com/picsou/exception/GlobalExceptionHandler.java) declara um manipulador genérico `@ExceptionHandler(Exception.class)` sem tratamento específico para `AccessDeniedException`. Assim, o `@RestControllerAdvice` intercepta a exceção **antes** do `ExceptionTranslationFilter` do Spring Security e responde **HTTP `500 Internal Server Error`** (`"An unexpected error occurred"`).
+* **Causa raiz:** `FamilyViewService.getGoalContributions(...)` lança `org.springframework.security.access.AccessDeniedException("Goal not accessible")` quando um não-dono tenta consultar aportes de uma meta privada (`NONE` ou `MANUAL` não compartilhada). Contudo, [`GlobalExceptionHandler.java`](../../../backend/src/main/java/com/picsou/exception/GlobalExceptionHandler.java) declara um manipulador genérico `@ExceptionHandler(Exception.class)` sem tratamento específico para `AccessDeniedException`. Assim, o `@RestControllerAdvice` intercepta a exceção **antes** do `ExceptionTranslationFilter` do Spring Security e responde **HTTP `500 Internal Server Error`** (`"An unexpected error occurred"`).
 * **Evidência real capturada na primeira execução de `FamilyViewServiceIT`:**
 ```text
 2026-12-04T23:27:58.614-03:00 ERROR 69316 --- [picsou] [main] c.p.exception.GlobalExceptionHandler : Unhandled exception
@@ -55,7 +55,7 @@ Foi adotada a estratégia **Bottom-Up** (*de baixo para cima*):
 * **Correção recomendada:** Adicionar `@ExceptionHandler(AccessDeniedException.class)` em `GlobalExceptionHandler` retornando `ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage())` (ou relançar a exceção para o filtro do Spring Security).
 
 ### 3.2 Inconsistência Real de Esquema #2: Constraint `uk_goal_manual_contribution_goal_year` impede aportes de dois membros no mesmo mês
-* **Fronteira afetada:** `FamilyViewService` / `GoalManualContribution` $\leftrightarrow$ Migração Flyway [`V13__goal_manual_contribution.sql`](../../backend/src/main/resources/db/migration/V13__goal_manual_contribution.sql).
+* **Fronteira afetada:** `FamilyViewService` / `GoalManualContribution` $\leftrightarrow$ Migração Flyway [`V13__goal_manual_contribution.sql`](../../../backend/src/main/resources/db/migration/V13__goal_manual_contribution.sql).
 * **Causa raiz:** A migração V13 define `CONSTRAINT uk_goal_manual_contribution_goal_year UNIQUE (goal_id, year_month)` **sem incluir `member_id`**. Embora `FamilyViewService` itere todos os membros da família para agregar aportes por `(goal_id, member_id)`, o banco PostgreSQL rejeita com `PSQLException` (`DataIntegrityViolationException`) qualquer tentativa de dois membros diferentes registrarem aportes na mesma meta durante o mesmo mês (`YYYY-MM`).
 * **Evidência real capturada em `IT08`:**
 ```text

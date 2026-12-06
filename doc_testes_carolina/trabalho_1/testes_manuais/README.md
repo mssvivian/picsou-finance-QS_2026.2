@@ -12,7 +12,7 @@
 A funcionalidade testada é o fluxo de **Criação de Metas Financeiras (*Goals*) com Compartilhamento Familiar Global (`ALL`)**, seguida da validação de visibilidade e integridade de dados por **outro membro autenticado da mesma família**.
 
 ### Por que esta funcionalidade?
-No sistema *Picsou Finance*, o isolamento de dados entre perfis familiares é um requisito crítico de confidencialidade e segurança. Cada membro tem suas próprias contas e metas. Quando um usuário escolhe compartilhar metas com a família em nível `ALL` via `SharingSettings`, o serviço central [`FamilyViewService`](../../backend/src/main/java/com/picsou/service/FamilyViewService.java) agrega essas informações para exibi-las no *Family Dashboard* (`/family`), calculando:
+No sistema *Picsou Finance*, o isolamento de dados entre perfis familiares é um requisito crítico de confidencialidade e segurança. Cada membro tem suas próprias contas e metas. Quando um usuário escolhe compartilhar metas com a família em nível `ALL` via `SharingSettings`, o serviço central [`FamilyViewService`](../../../backend/src/main/java/com/picsou/service/FamilyViewService.java) agrega essas informações para exibi-las no *Family Dashboard* (`/family`), calculando:
 1. O valor acumulado da meta com base no saldo ponderado das contas bancárias vinculadas;
 2. A barra de progresso em relação ao valor alvo;
 3. A identificação visual clara do membro proprietário da meta.

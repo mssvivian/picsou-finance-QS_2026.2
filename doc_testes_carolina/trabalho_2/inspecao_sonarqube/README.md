@@ -4,9 +4,9 @@
 **Autora:** Carolina Falcão  
 **Ferramenta:** SonarQube Community 26.12 (`sonar-maven-plugin:4.0.0.4121`, perfil *Sonar way core* — 263 regras Java ativas)  
 **Classes inspecionadas (Domínio Familiar):**
-* [`FamilyViewService.java`](../../backend/src/main/java/com/picsou/service/FamilyViewService.java) (inspecionada: 0 issues abertas, 100% cobertura)
-* [`FamilyService.java`](../../backend/src/main/java/com/picsou/service/FamilyService.java) (**refatorada:** 4 issues / 40 min de esforço $\rightarrow$ **0 issues / 0 min**)
-* Testes de regressão adicionados: [`FamilyServiceTest.java`](../../backend/src/test/java/com/picsou/service/FamilyServiceTest.java)
+* [`FamilyViewService.java`](../../../backend/src/main/java/com/picsou/service/FamilyViewService.java) (inspecionada: 0 issues abertas, 100% cobertura)
+* [`FamilyService.java`](../../../backend/src/main/java/com/picsou/service/FamilyService.java) (**refatorada:** 4 issues / 40 min de esforço $\rightarrow$ **0 issues / 0 min**)
+* Testes de regressão adicionados: [`FamilyServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FamilyServiceTest.java)
 
 **Link Geral:** [← Voltar ao Índice da Entrega 2](../README.md)
 
@@ -48,7 +48,7 @@ Na execução inicial do SonarQube sobre o `picsou-backend` (26k NCLOC):
 | 4 | L200 | `java:S8786` | **Medium (Major Code Smell)** | Mesma regex `^\\.+|\\.+$` com backtracking superlinear | O ramo `\\.+$` sofre *backtracking* quadrático sobre sequências longas de pontos não terminais (risco de degradação de desempenho / ReDoS em entradas malformadas). **Mudança:** `stripEdgeDots(String)` realiza varredura determinística de dois ponteiros em tempo estritamente linear **$O(n)$**, eliminando qualquer backtracking e tornando a intenção autoexplicativa. |
 
 ### Verificação de Não-Regressão
-Foram adicionados testes unitários dedicados em [`FamilyServiceTest.java`](../../backend/src/test/java/com/picsou/service/FamilyServiceTest.java) cobrindo geração de tokens hexadecimais de 64 caracteres distintos, normalização de acentos/pontos extremos e fallback `"user"` com resolução de colisões — e executadas novamente **toda a suíte unitária (157 testes)** e a **suíte de integração (`FamilyViewServiceIT`)**, todas verdes sem regressão.
+Foram adicionados testes unitários dedicados em [`FamilyServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FamilyServiceTest.java) cobrindo geração de tokens hexadecimais de 64 caracteres distintos, normalização de acentos/pontos extremos e fallback `"user"` com resolução de colisões — e executadas novamente **toda a suíte unitária (157 testes)** e a **suíte de integração (`FamilyViewServiceIT`)**, todas verdes sem regressão.
 
 ---
 

@@ -2,8 +2,8 @@
 
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE)  
 **Autora:** Carolina Falcão  
-**Classe sob teste:** [`FamilyViewService.java`](../../backend/src/main/java/com/picsou/service/FamilyViewService.java) ($V(G)_{\text{principal}} = 14$, $WMC = 24$)  
-**Suíte de testes:** [`FamilyViewServiceTest.java`](../../backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java) (**32 casos de teste**)  
+**Classe sob teste:** [`FamilyViewService.java`](../../../backend/src/main/java/com/picsou/service/FamilyViewService.java) ($V(G)_{\text{principal}} = 14$, $WMC = 24$)  
+**Suíte de testes:** [`FamilyViewServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java) (**32 casos de teste**)  
 **Link Geral:** [← Voltar ao Índice da Entrega 2](../README.md)
 
 ---
