@@ -1,4 +1,72 @@
 <!-- ===================================================================== -->
+<!-- TRABALHO PRÁTICO - QUALIDADE DE SOFTWARE (COS482) - GRUPO DINDIN     -->
+<!-- ===================================================================== -->
+
+# 💰 Qualidade de Software (COS482) — Grupo DinDin
+### **Universidade Federal do Rio de Janeiro (COPPE / UFRJ) — 2026.2**
+**Sistema sob Teste:** Picsou Finance
+
+> **Navegação rápida:** [Entrega 2 (Atual)](#-entrega-2--qualidade-de-software-cos482) · [Issues da Entrega 2](#-issues-registradas-na-entrega-2) · [Como Executar (Entrega 2)](#-como-executar-os-testes-entrega-2) · [Entrega 1](#-trabalho-1--qualidade-de-software-cos482) · [Documentação Original do Picsou](#picsou)
+
+---
+
+## 🚀 Entrega 2 — Qualidade de Software (COS482)
+
+**Link para o Relatório no Google Docs (Entrega 2):** *(adicionar link do Google Docs da Entrega 2 aqui)*  
+**Link para o Relatório e Plano de Testes (Entrega 1):** https://docs.google.com/document/d/174YfA8uADoj7lZSMK4G4zfYv5K7SVFhMg249277UQ0E/edit?usp=sharing
+
+### 👥 Matriz de Entregas — Entrega 2
+
+| Integrante | Classe(s) | Unitários, Dublês e Mutação (JaCoCo / PIT) | Integração | Sistema E2E | Inspeção SonarQube | ISO/IEC 25010 & Dossiê |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Arthur Monteiro** | [`TransactionRowMapper`](backend/src/main/java/com/picsou/imports/TransactionRowMapper.java) | *(aguardando merge na `main`)* | *(aguardando merge)* | *(aguardando merge)* | *(aguardando merge)* | *(aguardando merge)* |
+| **Carolina Falcão** | [`FamilyViewService`](backend/src/main/java/com/picsou/service/FamilyViewService.java)<br>*(Sonar: [`FamilyService`](backend/src/main/java/com/picsou/service/FamilyService.java))* | [`FamilyViewServiceTest`](backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java)<br>JaCoCo **100%** (40/40 branches)<br>PITest **100%** (190/190) · [Relatório](doc_testes_carolina/trabalho_2/testes_unitarios_e_mutacao/README.md) | [`FamilyViewServiceIT`](backend/src/test/java/com/picsou/service/FamilyViewServiceIT.java)<br>*Bottom-Up* (Testcontainers + MockMvc)<br>[Relatório](doc_testes_carolina/trabalho_2/testes_integracao/README.md) | **Selenium WebDriver + POM**<br>[`e2e-selenium/`](doc_testes_carolina/trabalho_2/e2e-selenium/) ([Teste](doc_testes_carolina/trabalho_2/e2e-selenium/src/test/java/com/picsou/e2e/tests/CompartilhamentoMetaFamiliarE2ETest.java))<br>[Relatório + Prints](doc_testes_carolina/trabalho_2/testes_sistema_e2e/README.md) | `FamilyService`: **4 → 0 issues** (`S2119` ×2, `S5850`, `S8786`) + [`FamilyServiceTest`](backend/src/test/java/com/picsou/service/FamilyServiceTest.java)<br>[Relatório + Prints](doc_testes_carolina/trabalho_2/inspecao_sonarqube/README.md) | [ISO/IEC 25010 (GQM)](doc_testes_carolina/trabalho_2/iso25010_gqm/README.md)<br>[Dossiê Trabalho 2](doc_testes_carolina/trabalho_2/README.md) |
+| **Paulo Cesar** | [`LoanAmortizationService`](backend/src/main/java/com/picsou/service/LoanAmortizationService.java) | *(aguardando merge na `main`)* | *(aguardando merge)* | *(aguardando merge)* | *(aguardando merge)* | *(aguardando merge)* |
+| **Vivian Souza** | [`FinaryImportService`](backend/src/main/java/com/picsou/service/FinaryImportService.java) | [`FinaryImportServiceTest`](backend/src/test/java/com/picsou/service/FinaryImportServiceTest.java) + [`FunctionalTest`](backend/src/test/java/com/picsou/service/FinaryImportServiceFunctionalTest.java)<br>[Técnica Funcional](Vivian%20-%20Documentação%20Testes/TECNICA_FUNCIONAL.md) · [Ferramentas](Vivian%20-%20Documentação%20Testes/FERRAMENTAS.md) | [`FinaryImportServiceIT`](backend/src/test/java/com/picsou/service/FinaryImportServiceIT.java) · [`ControllerIT`](backend/src/test/java/com/picsou/controller/FinaryImportControllerIT.java) · [`RollbackIT`](backend/src/test/java/com/picsou/service/FinaryImportRollbackIT.java)<br>[Relatório](Vivian%20-%20Documentação%20Testes/TESTES_INTEGRACAO_E_SISTEMA.md) | **Playwright**<br>[`finary-import.spec.ts`](frontend/e2e-system/finary-import.spec.ts)<br>[Relatório + Prints](Vivian%20-%20Documentação%20Testes/TESTES_INTEGRACAO_E_SISTEMA.md) | `FinaryImportService`: correção `S3776` e `S5850`<br>[Relatório + Prints](Vivian%20-%20Documentação%20Testes/SONARQUBE_INSPECAO.md) | [Dossiê Vivian](Vivian%20-%20Documentação%20Testes/README.md) |
+
+---
+
+### 🐛 Issues Registradas na Entrega 2
+
+| Issue | Responsável | Título / Descrição | Origem |
+| :---: | :--- | :--- | :---: |
+| [#25](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/25) | Carolina Falcão | **[BUG] GET /api/family/goals/{id}/contributions retorna HTTP 500 em vez de 403 Forbidden para meta privada**<br>`GlobalExceptionHandler` intercepta `AccessDeniedException` no handler genérico e responde 500 em vez de 403. | Integração (`FamilyViewServiceIT`) |
+| [#26](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/26) | Carolina Falcão | **[BUG] Constraint `uk_goal_manual_contribution_goal_year` impede aportes manuais de dois membros diferentes no mesmo mês**<br>Constraint única legada em `(goal_id, year_month)` sem `member_id` rejeita aportes simultâneos de familiares. | Integração (`FamilyViewServiceIT`) |
+| [#27](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/27) | Carolina Falcão | **[BUG] Campo `DateInput` corrompe datas digitadas com ano de 4 dígitos (ex.: `12/12/2028` vira `12/12/202028`)**<br>Auto-expansão prematura de ano com 2 dígitos durante a digitação em navegadores desktop. | Sistema E2E (Selenium) |
+| [#23](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/23) | Vivian Souza | **[BUG] Importação Finary (.xlsx): `MAP_EXISTING` não atualiza o saldo da conta existente** | Integração / Sistema |
+| [#24](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/24) | Vivian Souza | **[BUG] Upload acima de ~1 MB é rejeitado com 413 pelo nginx, embora o limite configurado seja 10 MB** | Sistema E2E |
+
+---
+
+### ⚙️ Como Executar os Testes (Entrega 2)
+
+```bash
+# 1. Testes unitários + relatório de cobertura JaCoCo (backend)
+cd backend
+mvn test jacoco:report
+
+# 2. Testes de integração (*IT.java — requer Docker ativo para Testcontainers PostgreSQL)
+cd backend
+mvn verify
+# Ou individualmente:
+mvn test -Dtest=FamilyViewServiceIT
+
+# 3. Teste de mutação com PITest (backend)
+cd backend
+mvn test-compile org.pitest:pitest-maven:mutationCoverage
+
+# 4. Teste E2E Selenium + POM (Carolina — requer Picsou rodando em http://localhost:8080)
+cd doc_testes_carolina/trabalho_2/e2e-selenium
+mvn test -Dbase.url=http://localhost:8080
+
+# 5. Teste E2E Playwright (Vivian — requer Picsou rodando)
+cd frontend
+bunx playwright test -c playwright.system.config.ts
+```
+
+---
+
+<!-- ===================================================================== -->
 <!-- TRABALHO 1 - QUALIDADE DE SOFTWARE (COS482) - GRUPO DINDIN           -->
 <!-- ===================================================================== -->
 
@@ -17,7 +85,7 @@ A tabela abaixo resume as classes críticas selecionadas para análise de comple
 | Integrante | Classe Analisada | Complexidade | Suíte de Testes Unitários | Pasta de Entrega / Relatório | Cenários TestLink |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | **Arthur Monteiro** | [`TransactionRowMapper`](backend/src/main/java/com/picsou/imports/TransactionRowMapper.java) | $V(G)_{max} = 15$<br>($WMC = 39$) | [`TransactionRowMapperTest`](backend/src/test/java/com/picsou/imports/TransactionRowMapperTest.java) | [`entrega1_arthur/`](entrega1_arthur/) ([README](entrega1_arthur/README.md)) | `dd-2`: Importação de arquivo CSV com transações de investimento |
-| **Carolina Falcão** | [`FamilyViewService`](backend/src/main/java/com/picsou/service/FamilyViewService.java) | $V(G) = 14$<br>($WMC = 24$) | [`FamilyViewServiceTest`](backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java) | [`doc_testes_carolina/`](doc_testes_carolina/) ([README](doc_testes_carolina/README.md)) | `dd-4`: Criação e compartilhamento de meta familiar |
+| **Carolina Falcão** | [`FamilyViewService`](backend/src/main/java/com/picsou/service/FamilyViewService.java) | $V(G) = 14$<br>($WMC = 24$) | [`FamilyViewServiceTest`](backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java) | [`doc_testes_carolina/trabalho_1/`](doc_testes_carolina/trabalho_1/) ([README](doc_testes_carolina/trabalho_1/README.md)) | `dd-4`: Criação e compartilhamento de meta familiar |
 | **Paulo Cesar** | [`LoanAmortizationService`](backend/src/main/java/com/picsou/service/LoanAmortizationService.java) | $V(G) = 14$<br>($WMC = 30$) | [`LoanAmortizationServiceTest`](backend/src/test/java/com/picsou/service/LoanAmortizationServiceTest.java) | [`entrega1/`](entrega1/) ([README](entrega1/paulo/README.md)) | `dd-5`, `dd-6`, `dd-7`: Cálculo e recálculo de empréstimos |
 | **Vivian Souza** | [`FinaryImportService`](backend/src/main/java/com/picsou/service/FinaryImportService.java) | $V(G) = 22$<br>($WMC = 44$) | [`FinaryImportServiceTest`](backend/src/test/java/com/picsou/service/FinaryImportServiceTest.java) | [`Vivian - Documentação Testes/`](Vivian%20-%20Documentação%20Testes/) ([README](Vivian%20-%20Documentação%20Testes/README.md)) | `dd-3`: Pré-visualização e importação com criação de novas contas |
 
