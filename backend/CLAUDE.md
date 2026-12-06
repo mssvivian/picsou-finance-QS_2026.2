@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=dev   # Run locally (needs PostgreSQL on :5432)
-mvn test                                              # Run all tests
+mvn test                                              # Run unit tests (*Test)
+mvn verify                                            # Unit tests, then integration tests (*IT, failsafe)
 mvn test -Dtest=GoalServiceTest                       # Run a single test class
 mvn package -DskipTests                               # Build JAR
 ```

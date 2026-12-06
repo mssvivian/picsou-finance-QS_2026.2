@@ -26,7 +26,7 @@ Vivian - Documentação Testes/
     ├── README.md                              # Guia rápido da suíte JUnit 5 e comandos do terminal
     ├── GUIA_GRAFOS_FLUXO_CONTROLE.md          # Como ler, interpretar e auditar cada gráfico
     └── grafos/                                # Arquivos de imagem (PNG) e código fonte (DOT)
-        ├── cfg_parseXlsx.png                  # Grafo do parse XLSX (V(G) = 22)
+        ├── cfg_parseXlsx.png                  # Grafo do parse XLSX (V(G) = 22 na Entrega 1; 4 depois do Sonar)
         ├── cfg_executeImport.png              # Grafo de execução da importação (V(G) = 10)
         ├── cfg_cellString.png                 # Grafo do leitor de células texto (V(G) = 4)
         ├── cfg_cellNumeric.png                # Grafo do leitor de células numéricas (V(G) = 3)
@@ -59,6 +59,8 @@ mvn org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test -Dtest=FinaryImport
 
 A análise atestou **100% de cobertura em linhas executadas (163/163)** e **100% de cobertura nos ramos de decisão (65/65)** para a classe `FinaryImportService`, ratificando que todos os 44 caminhos independentes derivados do modelo de McCabe foram plenamente exercitados. O relatório detalhado em HTML encontra-se em `backend/target/site/jacoco/index.html`.
 
+> **Entrega 2:** depois da refatoração exigida pelo SonarQube, a cobertura continua em 100%: 59/59 ramos e 167/167 linhas. Ver [SONARQUBE_INSPECAO.md](SONARQUBE_INSPECAO.md).
+
 ---
 
 ## Navegação
@@ -66,3 +68,11 @@ A análise atestou **100% de cobertura em linhas executadas (163/163)** e **100%
 1. [Acessar Documentação de Testes Manuais (TestLink)](testes-manuais/README.md)
 2. [Acessar Documentação de Testes Automatizados e Grafos (McCabe)](testes-automatizados/README.md)
 3. [Guia de Leitura e Interpretação dos Grafos de Fluxo de Controle](testes-automatizados/GUIA_GRAFOS_FLUXO_CONTROLE.md)
+4. [Entrega 2: Testes de Integração e de Sistema (E2E): decisões e casos](TESTES_INTEGRACAO_E_SISTEMA.md)
+5. [Entrega 2: Ferramentas (JaCoCo, PIT, SonarQube)](FERRAMENTAS.md)
+6. [Entrega 2: Técnica Funcional (classes de equivalência, valor-limite, tabela de decisão)](TECNICA_FUNCIONAL.md)
+7. [Entrega 2: Qualidade do produto, ISO/IEC 25010:2023 (níveis e requisitos)](ISO25010_IMPORTACAO_FINARY.md)
+8. [Entrega 2: Issues dos defeitos encontrados (rascunhos B e C)](ISSUES_ENTREGA2.md)
+9. [Entrega 2: Inspeção com SonarQube (antes, correções e depois)](SONARQUBE_INSPECAO.md)
+10. [Entrega 2: Prints (Sonar antes/depois, JaCoCo, PIT, E2E)](prints/)
+11. [Entrega 2: Checklist](CHECKLIST_ENTREGA2.md)

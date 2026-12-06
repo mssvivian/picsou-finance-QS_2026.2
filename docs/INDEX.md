@@ -56,6 +56,7 @@
 | 2026-08-01 | [Per-member ownership shares on properties and loans](./decisions/2026-08-01-account-ownership-shares.md) | Active |
 | 2026-08-10 | [Verify an ISIN's ticker against Yahoo instead of predicting it](./decisions/2026-08-10-yahoo-verified-isin-tickers.md) | Active |
 | 2026-08-11 | [Deleting an account removes the connection behind it](./decisions/2026-08-11-account-deletion-removes-its-connection.md) | Active |
+| 2026-12-04 | [Integration tests run as `*IT` under failsafe, in `mvn verify`](./decisions/2026-12-04-integration-tests-failsafe-verify.md) | Active |
 
 ## Feature notes
 

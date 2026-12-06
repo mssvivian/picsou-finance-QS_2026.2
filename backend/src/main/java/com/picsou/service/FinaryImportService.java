@@ -130,16 +130,16 @@ public class FinaryImportService {
 
             Account account = null;
 
-            if (mapping.action() == com.picsou.dto.FinaryMappingAction.SKIP) {
+            if (mapping.action() == FinaryMappingAction.SKIP) {
                 accountsSkipped++;
                 continue;
-            } else if (mapping.action() == com.picsou.dto.FinaryMappingAction.MAP_EXISTING) {
+            } else if (mapping.action() == FinaryMappingAction.MAP_EXISTING) {
                 account = accountRepository.findByIdAndMemberId(mapping.targetAccountId(), memberId)
                     .orElseThrow(() -> new IllegalArgumentException(
                         "Account " + mapping.targetAccountId() + " not found"
                     ));
                 accountsMapped++;
-            } else if (mapping.action() == com.picsou.dto.FinaryMappingAction.CREATE_NEW) {
+            } else if (mapping.action() == FinaryMappingAction.CREATE_NEW) {
                 NewAccountDetails det = mapping.newAccount();
                 String slug = slugify(finaryAcc.name());
                 String externalId = "finary_" + finaryAcc.category() + "_" + slug;
@@ -191,77 +191,107 @@ public class FinaryImportService {
      */
     private ParsedFinaryData parseXlsx(Workbook workbook) throws IOException {
         List<FinaryPersistenceHelper.ParsedFinaryAccount> accounts = new ArrayList<>();
-        List<FinaryPersistenceHelper.ParsedFinaryTransaction> transactions = new ArrayList<>();
-
-        // Parse account sheets
         for (String categoryName : KNOWN_CATEGORIES) {
             Sheet sheet = workbook.getSheet(categoryName);
-            if (sheet == null) continue;
-
-            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
-                Row row = sheet.getRow(i);
-                if (row == null) continue;
-
-                try {
-                    String name = cellString(row, 0);
-                    String institution = cellString(row, 1);
-                    BigDecimal balance = cellNumeric(row, 2);
-                    String currency = cellString(row, 3);
-
-                    if (name != null && !name.isBlank() && balance != null) {
-                        accounts.add(new FinaryPersistenceHelper.ParsedFinaryAccount(
-                            name.trim(),
-                            institution != null ? institution.trim() : "",
-                            categoryName,
-                            balance,
-                            currency != null ? currency.trim() : "EUR"
-                        ));
-                    }
-                } catch (Exception e) {
-                    log.warn("Skipping malformed account row in {}: {}", categoryName, e.getMessage());
-                }
+            if (sheet != null) {
+                parseAccountSheet(sheet, categoryName, accounts);
             }
         }
 
-        // Parse transactions sheet
+        List<FinaryPersistenceHelper.ParsedFinaryTransaction> transactions = new ArrayList<>();
         Sheet txSheet = workbook.getSheet("Transactions");
         if (txSheet != null) {
-            for (int i = 1; i <= txSheet.getLastRowNum(); i++) {
-                Row row = txSheet.getRow(i);
-                if (row == null) continue;
-
-                try {
-                    String category = cellString(row, 0);
-                    String dateStr = cellString(row, 1);
-                    String name = cellString(row, 2);
-                    BigDecimal amount = cellNumeric(row, 3);
-                    String type = cellString(row, 4);
-                    String accountName = cellString(row, 5);
-                    String institution = cellString(row, 6);
-                    String currency = cellString(row, 7);
-
-                    if (dateStr != null && amount != null && accountName != null) {
-                        LocalDate date = LocalDate.parse(dateStr.trim(), DATE_PARSER);
-                        transactions.add(new FinaryPersistenceHelper.ParsedFinaryTransaction(
-                            accountName.trim(),
-                            date,
-                            name != null ? name.trim() : "",
-                            amount,
-                            type != null ? type.trim() : "",
-                            category != null ? category.trim() : "",
-                            currency != null ? currency.trim() : "EUR"
-                        ));
-                    }
-                } catch (DateTimeParseException e) {
-                    log.warn("Skipping transaction with unparseable date: {}", cellString(row, 1));
-                } catch (Exception e) {
-                    log.warn("Skipping malformed transaction row: {}", e.getMessage());
-                }
-            }
+            parseTransactionSheet(txSheet, transactions);
         }
 
         workbook.close();
         return new ParsedFinaryData(accounts, transactions, Instant.now());
+    }
+
+    /** Reads one account sheet (one per Finary category); malformed rows are logged and skipped. */
+    private void parseAccountSheet(Sheet sheet, String categoryName,
+                                   List<FinaryPersistenceHelper.ParsedFinaryAccount> accounts) {
+        for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null) continue;
+
+            try {
+                FinaryPersistenceHelper.ParsedFinaryAccount account = parseAccountRow(row, categoryName);
+                if (account != null) {
+                    accounts.add(account);
+                }
+            } catch (Exception e) {
+                log.warn("Skipping malformed account row in {}: {}", categoryName, e.getMessage());
+            }
+        }
+    }
+
+    /** Returns the account described by the row, or null when it has no name or no numeric balance. */
+    private FinaryPersistenceHelper.ParsedFinaryAccount parseAccountRow(Row row, String categoryName) {
+        String name = cellString(row, 0);
+        String institution = cellString(row, 1);
+        BigDecimal balance = cellNumeric(row, 2);
+        String currency = cellString(row, 3);
+
+        if (name == null || name.isBlank() || balance == null) {
+            return null;
+        }
+        return new FinaryPersistenceHelper.ParsedFinaryAccount(
+            name.trim(),
+            trimOrDefault(institution, ""),
+            categoryName,
+            balance,
+            trimOrDefault(currency, "EUR")
+        );
+    }
+
+    /** Reads the Transactions sheet; rows with an unparseable date or malformed cells are logged and skipped. */
+    private void parseTransactionSheet(Sheet txSheet,
+                                       List<FinaryPersistenceHelper.ParsedFinaryTransaction> transactions) {
+        for (int i = 1; i <= txSheet.getLastRowNum(); i++) {
+            Row row = txSheet.getRow(i);
+            if (row == null) continue;
+
+            try {
+                FinaryPersistenceHelper.ParsedFinaryTransaction tx = parseTransactionRow(row);
+                if (tx != null) {
+                    transactions.add(tx);
+                }
+            } catch (DateTimeParseException e) {
+                log.warn("Skipping transaction with unparseable date: {}", cellString(row, 1));
+            } catch (Exception e) {
+                log.warn("Skipping malformed transaction row: {}", e.getMessage());
+            }
+        }
+    }
+
+    /** Returns the transaction described by the row, or null when the date, amount or account is missing. */
+    private FinaryPersistenceHelper.ParsedFinaryTransaction parseTransactionRow(Row row) {
+        String category = cellString(row, 0);
+        String dateStr = cellString(row, 1);
+        String name = cellString(row, 2);
+        BigDecimal amount = cellNumeric(row, 3);
+        String type = cellString(row, 4);
+        String accountName = cellString(row, 5);
+        String currency = cellString(row, 7);
+
+        if (dateStr == null || amount == null || accountName == null) {
+            return null;
+        }
+        LocalDate date = LocalDate.parse(dateStr.trim(), DATE_PARSER);
+        return new FinaryPersistenceHelper.ParsedFinaryTransaction(
+            accountName.trim(),
+            date,
+            trimOrDefault(name, ""),
+            amount,
+            trimOrDefault(type, ""),
+            trimOrDefault(category, ""),
+            trimOrDefault(currency, "EUR")
+        );
+    }
+
+    private static String trimOrDefault(String value, String defaultValue) {
+        return value != null ? value.trim() : defaultValue;
     }
 
     private String cellString(Row row, int col) {
@@ -291,7 +321,7 @@ public class FinaryImportService {
     private String slugify(String input) {
         return input.toLowerCase()
             .replaceAll("[^a-z0-9]+", "_")
-            .replaceAll("^_|_$", "");
+            .replaceAll("(^_)|(_$)", "");
     }
 
     /**
