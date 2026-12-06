@@ -2,8 +2,8 @@
 
 **Disciplina:** Qualidade de Software (COS482 - UFRJ / COPPE)    
 **Autora:** Carolina Falcão  
-**Classe sob teste:** [`FamilyViewService.java`](../../backend/src/main/java/com/picsou/service/FamilyViewService.java)  
-**Classe de teste:** [`FamilyViewServiceTest.java`](../../backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java)  
+**Classe sob teste:** [`FamilyViewService.java`](../../../backend/src/main/java/com/picsou/service/FamilyViewService.java)  
+**Classe de teste:** [`FamilyViewServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java)  
 **Tecnologias:** Java 21, JUnit 5 (Jupiter), Mockito 5, Maven  
 **Link Geral:** [← Voltar ao Índice do Dossiê](../README.md)
 
@@ -14,7 +14,7 @@
 No escopo do trabalho, é exigido que cada integrante do grupo selecione **pelo menos uma classe de alta complexidade com Complexidade Ciclomática $V(G) \ge 10$**, evitando CRUDs simples ou entidades anêmicas.
 
 ### Motivação da Escolha de `FamilyViewService`
-A classe [`FamilyViewService.java`](../../backend/src/main/java/com/picsou/service/FamilyViewService.java) foi selecionada com base nos seguintes critérios técnicos e metodológicos:
+A classe [`FamilyViewService.java`](../../../backend/src/main/java/com/picsou/service/FamilyViewService.java) foi selecionada com base nos seguintes critérios técnicos e metodológicos:
 
 * **Alta Complexidade Ciclomática ($V(G) \ge 10$):** O método principal `getFamilyDashboard` possui $V(G) = 14$ ($P = 13$ pontos de decisão de desvio), atendendo plenamente à exigência da disciplina. Além disso, a complexidade ciclomática acumulada da classe ($WMC$) totaliza **24**;
 * **Domínio de Regra de Negócio Crítica:** Trata-se da lógica central de privacidade financeira familiar do sistema Picsou Finance, responsável por consolidar e projetar o patrimônio compartilhado e as metas conjuntas respeitando níveis de autorização estritos (`ALL`, `MANUAL`, `NONE`);
@@ -305,7 +305,7 @@ O grafo abaixo mapeia a verificação da existência da meta, a guarda de permis
 
 ## 5. Padrões de Engenharia e Prevenção de *Code Smells*
 
-A implementação em [`FamilyViewServiceTest.java`](../../backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java) seguiu rigorosamente os preceitos de código limpo de teste:
+A implementação em [`FamilyViewServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FamilyViewServiceTest.java) seguiu rigorosamente os preceitos de código limpo de teste:
 
 1. **Estrutura AAA (Arrange, Act, Assert):** Todo teste declara explicitamente os blocos de preparação, ação única e asserção.
 2. **Ordem Canônica do JUnit 5:** `assertEquals(esperado, obtido)` estritamente respeitado.
@@ -386,7 +386,7 @@ docker run --rm -v "$PWD:/app" -w /app/backend -v "$HOME/.m2:/root/.m2" \
 
 ## 8. Relatório de Cobertura de Testes — JaCoCo (100% de Cobertura)
 
-Com a integração do plugin `jacoco-maven-plugin:0.8.12`, foi gerado o relatório oficial de cobertura de código para a classe [`FamilyViewService.java`](../../backend/src/main/java/com/picsou/service/FamilyViewService.java).
+Com a integração do plugin `jacoco-maven-plugin:0.8.12`, foi gerado o relatório oficial de cobertura de código para a classe [`FamilyViewService.java`](../../../backend/src/main/java/com/picsou/service/FamilyViewService.java).
 
 > 🔗 **Relatório HTML Navegável Completo:** [Abrir Relatório JaCoCo (Local)](relatorio_jacoco/index.html) | [Abrir Cobertura Direta da Classe](relatorio_jacoco/com.picsou.service/FamilyViewService.html)
 

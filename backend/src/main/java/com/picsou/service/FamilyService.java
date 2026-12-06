@@ -25,6 +25,10 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class FamilyService {
 
+    // Reutilizado entre requisições (thread-safe) para atender java:S2119 sem desperdício de entropia
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int TOKEN_BYTE_LENGTH = 32;
+
     private final FamilyMemberRepository memberRepository;
     private final AppUserRepository userRepository;
     private final UserMfaRepository userMfaRepository;
@@ -139,9 +143,7 @@ public class FamilyService {
         AppUser user = userRepository.findByMemberId(memberId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Member has no login to reset"));
 
-        byte[] tokenBytes = new byte[32];
-        new SecureRandom().nextBytes(tokenBytes);
-        String token = HexFormat.of().formatHex(tokenBytes);
+        String token = generateHexToken();
 
         user.setActivationToken(token);
         user.setActivationTokenExpires(Instant.now().plus(7, ChronoUnit.DAYS));
@@ -160,9 +162,7 @@ public class FamilyService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This account already has an active login.");
         }
 
-        byte[] tokenBytes = new byte[32];
-        new SecureRandom().nextBytes(tokenBytes);
-        String token = HexFormat.of().formatHex(tokenBytes);
+        String token = generateHexToken();
 
         if (existingUser != null) {
             existingUser.setActivationToken(token);
@@ -192,12 +192,12 @@ public class FamilyService {
      * a numeric suffix (".2", ".3", ...) guarantees uniqueness on collision.
      */
     private String deriveUsername(String displayName) {
-        String base = Normalizer
+        String normalized = Normalizer
             .normalize(displayName == null ? "" : displayName, Normalizer.Form.NFD)
             .replaceAll("\\p{M}+", "")        // strip accent marks
             .toLowerCase()
-            .replaceAll("[^a-z0-9]+", ".")     // any separator run -> single dot
-            .replaceAll("^\\.+|\\.+$", "");    // trim leading/trailing dots
+            .replaceAll("[^a-z0-9]+", ".");    // any separator run -> single dot
+        String base = stripEdgeDots(normalized);
         if (base.isBlank()) {
             base = "user";
         }
@@ -210,6 +210,29 @@ public class FamilyService {
             candidate = base + "." + n++;
         }
         return candidate;
+    }
+
+    private String generateHexToken() {
+        byte[] tokenBytes = new byte[TOKEN_BYTE_LENGTH];
+        SECURE_RANDOM.nextBytes(tokenBytes);
+        return HexFormat.of().formatHex(tokenBytes);
+    }
+
+    /**
+     * Remove pontos no início e no fim em tempo estritamente linear O(n),
+     * eliminando a precedência ambígua (java:S5850) e o risco de backtracking
+     * superlinear (java:S8786) da regex anterior {@code ^\.+|\.+$}.
+     */
+    private static String stripEdgeDots(String value) {
+        int start = 0;
+        int end = value.length();
+        while (start < end && value.charAt(start) == '.') {
+            start++;
+        }
+        while (end > start && value.charAt(end - 1) == '.') {
+            end--;
+        }
+        return value.substring(start, end);
     }
 
     public SharingSettingsResponse getSharingSettings(Long memberId, String resourceType) {
