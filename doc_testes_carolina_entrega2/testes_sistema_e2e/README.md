@@ -40,7 +40,7 @@ Seguindo a **Pirâmide de Testes**, regras unitárias de ponderação/permissão
 *Asserção na classe de teste:* `assertTrue(goalsPage.contemMetaComNome(nomeMeta))`
 ![Passo 3 - Meta Criada](prints/03_meta_criada_na_lista.png)
 
-### Passo 4 — Ativação do Compartilhamento de Metas como `ALL` (`Share all`) em `/settings/family`
+### Passo 4 — Ativação do Compartilhamento de Metas como `ALL` (`Tout partager`) em `/settings/family`
 *Asserção na classe de teste:* `assertTrue(settingsPage.compartilhamentoTodasAsMetasEstaAtivo())`
 ![Passo 4 - Compartilhamento ALL](prints/04_compartilhamento_metas_all.png)
 
@@ -49,7 +49,7 @@ Seguindo a **Pirâmide de Testes**, regras unitárias de ponderação/permissão
 ![Passo 5 - Login Membro](prints/05_login_membro_familia.png)
 
 ### Passo 6 — Visualização da Meta Compartilhada no Painel Familiar (`/family`)
-*Asserções finais na classe de teste:* presença da meta `Reserva Familiar E2E ...`, identificação da proprietária `Carolina` e valor alvo `€25,000.00`.
+*Asserções finais na classe de teste:* presença da meta `Reserva Familiar E2E ...`, identificação da proprietária `Carolina` e valor alvo `25 000,00 €` (interface no idioma padrão francês `fr-FR` do Picsou Finance).
 ![Passo 6 - Painel Familiar](prints/06_painel_familiar_meta_visivel.png)
 
 ---
@@ -70,6 +70,6 @@ mvn test -Dbase.url=http://localhost:8080
 
 ```text
 [INFO] Running com.picsou.e2e.tests.CompartilhamentoMetaFamiliarE2ETest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.26 s -- in com.picsou.e2e.tests.CompartilhamentoMetaFamiliarE2ETest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.79 s -- in com.picsou.e2e.tests.CompartilhamentoMetaFamiliarE2ETest
 [INFO] BUILD SUCCESS
 ```
