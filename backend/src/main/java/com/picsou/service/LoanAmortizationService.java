@@ -82,8 +82,6 @@ public class LoanAmortizationService {
         BigDecimal interestRepaid = BigDecimal.ZERO;
         BigDecimal insuranceRepaid = BigDecimal.ZERO;
 
-        BigDecimal capitalForCurrentMonth = monthlyPayment.subtract(insurance);
-
         for (int i = 1; i <= totalInstallments; i++) {
             BigDecimal interestPart = remaining.multiply(monthlyRate, MC).setScale(2, RoundingMode.HALF_UP);
             BigDecimal capitalPart = monthlyPayment.subtract(insurance).subtract(interestPart);
@@ -114,9 +112,6 @@ public class LoanAmortizationService {
                 capitalRepaid = capitalRepaid.add(capitalPart);
                 interestRepaid = interestRepaid.add(interestPart);
                 insuranceRepaid = insuranceRepaid.add(insurance);
-                if (i == paidInstallments) {
-                    capitalForCurrentMonth = capitalPart;
-                }
             }
             remaining = newRemaining;
         }
