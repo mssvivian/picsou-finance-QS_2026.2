@@ -22,7 +22,7 @@ Durante a realização prática, vivenciamos o **ciclo clássico de Garantia da 
 
 * **Data da Execução:** 10/11/2026 18:53  
 * **Resultado:** **Failed (Bloqueante no Passo 3)**  
-* **Relatório Oficial TestLink:** [`finary-test-falha/ExecuçãoFalhaFinary.html`](finary-test-falha/ExecuçãoFalhaFinary.html)
+* **Relatório Oficial TestLink:** [`teste_1-falha/ExecuçãoFalhaFinary.html`](teste_1-falha/ExecuçãoFalhaFinary.html)
 
 ### Descrição do Comportamento Observado:
 Os Passos 1 e 2 foram concluídos normalmente (acesso à tela de contas e abertura do modal do Finary). Contudo, ao chegar no **Passo 3** (submissão da planilha), o upload foi rejeitado pela API com o erro `Request failed with status code 415 (Unsupported Media Type)`. Com o erro de rede, o modal não avançou para a tela de mapeamento (*2 Mapping*), tornando impossível avaliar os passos 4 a 9 (que foram registrados como *Blocked*).
@@ -32,13 +32,13 @@ Os Passos 1 e 2 foram concluídos normalmente (acesso à tela de contas e abertu
 #### Navegação e Abertura do Conector Finary
 O usuário navega até a tela de contas e aciona o botão `+ Add account`, selecionando a opção `Finary`.
 
-<img src="finary-test-falha/botao_finary.png" width="550" alt="Abertura do Conector Finary" />
+<img src="prints/teste_1-falha/botao_finary.png" width="550" alt="Abertura do Conector Finary" />
 
 
 #### Erro de Upload no Passo 3 (HTTP 415)
 Ao submeter o arquivo `finary_testlink_dummy.xlsx`, o sistema falhou ao consumir o arquivo, exibindo a notificação de erro no canto superior direito e travando o assistente.
 
-<img src="finary-test-falha/erro_upload.png" width="550" alt="Erro de Upload HTTP 415" />
+<img src="prints/teste_1-falha/erro_upload.png" width="550" alt="Erro de Upload HTTP 415" />
 
 * **Ação Corretiva:** Abertura da [Issue #2 no GitHub](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/2) com o log do navegador e o arquivo para reprodução.
 
@@ -55,7 +55,7 @@ Ao submeter o arquivo `finary_testlink_dummy.xlsx`, o sistema falhou ao consumir
 * **Data da Execução:** 10/11/2026 19:15  
 * **Resultado:** **Passed (9 de 9 passos aprovados)**  
 * **Duração:** 12 minutos  
-* **Relatório Oficial TestLink:** [`finary-teste-sucesso/ExecuçãoSucessoFinary.html`](finary-teste-sucesso/ExecuçãoSucessoFinary.html)
+* **Relatório Oficial TestLink:** [`teste_2-sucesso/ExecuçãoSucessoFinary.html`](teste_2-sucesso/ExecuçãoSucessoFinary.html)
 
 Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os comportamentos esperados e as evidências visuais capturadas em tempo real:
 
@@ -65,7 +65,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
 * **Resultado Esperado:** Abre-se o modal central listando todas as opções de conectores de conta disponíveis (Manual, Bank sync, Finary, Trade Republic, etc.).
 * **Resultado Obtido:** Aprovado (modal aberto sobre a listagem limpa).
 
-<img src="finary-teste-sucesso/account_resultado.png" width="550" alt="Passo 1 - Modal de Adição" />
+<img src="prints/teste_2-sucesso/account_resultado.png" width="550" alt="Passo 1 - Modal de Adição" />
 
 ---
 
@@ -74,7 +74,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
 * **Resultado Esperado:** O modal avança para a etapa *1 File* do assistente de importação do Finary, apresentando o botão de upload e orientações.
 * **Resultado Obtido:** Aprovado (etapa 1 File exibida com botão de upload visível).
 
-<img src="finary-teste-sucesso/detalhe_finary.png" width="550" alt="Passo 2 - Tela do Finary" />
+<img src="prints/teste_2-sucesso/detalhe_finary.png" width="550" alt="Passo 2 - Tela do Finary" />
 
 ---
 
@@ -83,7 +83,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
 * **Resultado Esperado:** O arquivo é aceito e processado pelo servidor. O assistente avança automaticamente para a etapa **2 Mapping**, apresentando o resumo de contas e transações lidas.
 * **Resultado Obtido:** Aprovado pós-mitigação (sem erro 415, avanço imediato para o Mapping com totalizador de 5 transações).
 
-<img src="finary-teste-sucesso/preview_xlsx.png" width="550" alt="Passo 3 - Tela de Preview e Mapping" />
+<img src="prints/teste_2-sucesso/preview_xlsx.png" width="550" alt="Passo 3 - Tela de Preview e Mapping" />
 
 ---
 
@@ -97,7 +97,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
   * Botão de ação: **"Create new account"** pré-selecionado por padrão.
 * **Resultado Obtido:** Aprovado (todos os valores conferem rigorosamente com a planilha).
 
-<img src="finary-teste-sucesso/cc_principal.png" width="550" alt="Passo 4 - Cartão da Conta Principal" />
+<img src="prints/teste_2-sucesso/cc_principal.png" width="550" alt="Passo 4 - Cartão da Conta Principal" />
 
 ---
 
@@ -133,15 +133,15 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
 
 | Cartão 1: Conta Principal (€3,500.50) | Cartão 2: Compte Secundário (€1,250.00) |
 |:---:|:---:|
-| <img src="finary-teste-sucesso/1.png" width="300" /> | <img src="finary-teste-sucesso/2.png" width="300" /> |
+| <img src="prints/teste_2-sucesso/1.png" width="300" /> | <img src="prints/teste_2-sucesso/2.png" width="300" /> |
 
 | Cartão 3: Livret A (€15,000.00) | Cartão 4: Reserva de Teste (€5,000.00) |
 |:---:|:---:|
-| <img src="finary-teste-sucesso/3.png" width="300" /> | <img src="finary-teste-sucesso/4.png" width="300" /> |
+| <img src="prints/teste_2-sucesso/3.png" width="300" /> | <img src="prints/teste_2-sucesso/4.png" width="300" /> |
 
 | Cartão 5: Investimentos (€28,400.00) | Cartão 6: Apartamento Paris (€650,000.00) |
 |:---:|:---:|
-| <img src="finary-teste-sucesso/5.png" width="300" /> | <img src="finary-teste-sucesso/6.png" width="300" /> |
+| <img src="prints/teste_2-sucesso/5.png" width="300" /> | <img src="prints/teste_2-sucesso/6.png" width="300" /> |
 
 </details>
 
@@ -152,7 +152,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
 * **Resultado Esperado:** O botão entra em estado de carregamento (*loading*), a chamada de `executeImport` é concluída com HTTP 200 e o assistente avança para a etapa **3 Results**, exibindo o resumo de contas criadas e transações importadas.
 * **Resultado Obtido:** Aprovado (resumo de conclusão exibido com sucesso).
 
-<img src="finary-teste-sucesso/pos_import.png" width="550" alt="Passo 7 - Tela de Resultados Pós-Importação" />
+<img src="prints/teste_2-sucesso/pos_import.png" width="550" alt="Passo 7 - Tela de Resultados Pós-Importação" />
 
 ---
 
@@ -161,7 +161,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
 * **Resultado Esperado:** Todas as 7 novas contas devem aparecer agrupadas em suas categorias (*Cash*, *Savings*, *Investments*, *Real Estate*, *Cryptos*), com seus respectivos saldos somando ao patrimônio líquido total.
 * **Resultado Obtido:** Aprovado (todas as contas ativas com saldo correto).
 
-<img src="finary-teste-sucesso/resultado.png" width="550" alt="Passo 8 - Contas Persistidas em Accounts" />
+<img src="prints/teste_2-sucesso/resultado.png" width="550" alt="Passo 8 - Contas Persistidas em Accounts" />
 
 ---
 
@@ -173,7 +173,7 @@ Abaixo, é apresentado o detalhamento de cada um dos **9 passos executados**, os
   3. *Restaurante* (-€85.50)
 * **Resultado Obtido:** Aprovado (todas as 3 transações vinculadas e exibidas no extrato com cálculos corretos de saldo).
 
-<img src="finary-teste-sucesso/cc_detalhes.png" width="550" alt="Passo 9 - Extrato com Transações Importadas" />
+<img src="prints/teste_2-sucesso/cc_detalhes.png" width="550" alt="Passo 9 - Extrato com Transações Importadas" />
 
 ---
 

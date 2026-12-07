@@ -1,4 +1,4 @@
-# Técnica funcional (caixa-preta): importação Finary (Vivian Souza)
+# Testes unitários com Mockito e técnica funcional: importação Finary (Vivian Souza)
 
 **Disciplina:** COS482, Trabalho 2 (UFRJ 2026.2)
 **Funcionalidade:** importação de arquivo Finary (.xlsx), `FinaryImportService` (`preview` e `executeImport`)
@@ -23,9 +23,45 @@ No fim, a **matriz de rastreabilidade** liga cada classe aos testes já escritos
 
 ---
 
+## Testes unitários com Mockito (isolamento de dependências)
+
+**Arquivo:** [`FinaryImportServiceFunctionalTest.java`](../../../backend/src/test/java/com/picsou/service/FinaryImportServiceFunctionalTest.java), que amplia o [`FinaryImportServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FinaryImportServiceTest.java) da Entrega 1 (caminhos básicos de McCabe).
+
+**O que fica isolado:** o serviço é instanciado com as cinco dependências trocadas por `@Mock` (`MockitoExtension`). Assim o teste roda sem Spring e sem banco, e cada teste controla exatamente o que as dependências devolvem.
+
+| Dependência | Papel no serviço | Como o teste usa o mock |
+|---|---|---|
+| `AccountRepository` | Busca e grava contas | `findAllByMemberId…` devolve as contas do membro; `save` atribui um id à conta nova |
+| `FamilyMemberRepository` | Confere o membro | `findById` devolve o membro, ou vazio (membro inexistente, I21) |
+| `FinaryPersistenceHelper` | Grava transações e snapshots | Captura os argumentos ou **falha no meio** da importação |
+| `TransactionRepository`, `BalanceSnapshotRepository` | Usados pelo serviço na reconstrução | Verificação de que a prévia não chama nada |
+| `MultipartFile` (`mock(...)`) | O arquivo enviado | `getInputStream()` lança `IOException` (arquivo ilegível) |
+
+**Organização (42 testes, em 4 grupos `@Nested`):**
+
+| Grupo | Testes | Técnica do Mockito / objetivo |
+|---|---|---|
+| `IsolamentoComMockito` | 4 | Mock de `MultipartFile` que falha na leitura; `verifyNoMoreInteractions` (a prévia é somente leitura); **mock que falha** (Aula 13: o helper lança exceção na 1ª conta, a exceção propaga e o token continua válido para nova tentativa); `ArgumentCaptor` (no mapeamento misto, cada chamada do helper recebe a conta certa e todas as transações) |
+| `ClassesDeEquivalenciaEValoresLimite` | 36 | Casos das seções 2 e 3 deste documento, vários com `@ParameterizedTest` (7 métodos parametrizados). O nome de cada teste cita a classe (V/I/S) ou o limite (L) que cobre |
+| `ValidadeDaPrevia` | 1 | Limite L7 (prévia de 30 min) |
+| `DefeitoSaldoMapExisting` | 1 | Regra R6 da tabela de decisão, defeito da [Issue #23](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/23) |
+
+**Resultado (06/12/2026):** 42 testes, **40 passando** e **2 `@Disabled` de defeito** (I10, issue #9; R6, issue #23). Os dois falham quando ativados, como esperado enquanto o defeito existir. Somando a suíte da Entrega 1 (50 testes, 3 `@Disabled`), são 92 testes unitários da classe.
+
+```bash
+cd backend
+mvn test -Dtest=FinaryImportServiceFunctionalTest
+# Para ver os testes de defeito falhando:
+mvn test -Dtest=FinaryImportServiceFunctionalTest -Djunit.jupiter.conditions.deactivate='org.junit.*DisabledCondition'
+```
+
+A cobertura de ramos (JaCoCo) e o escore de mutação (PIT, rodado com as duas suítes unitárias) estão em [ferramentas/](../ferramentas/README.md).
+
+---
+
 ## 1. Especificação usada (requisitos funcionais)
 
-Fontes: [`docs/features/finary-import.md`](../docs/features/finary-import.md), o formato da exportação do Finary e o comportamento esperado do usuário.
+Fontes: [`docs/features/finary-import.md`](../../../docs/features/finary-import.md), o formato da exportação do Finary e o comportamento esperado do usuário.
 
 | ID | Requisito |
 |---|---|
@@ -150,13 +186,14 @@ Abreviações:
 - **UF** = `FinaryImportServiceFunctionalTest` (unitário, Trabalho 2);
 - **IH** = `FinaryImportControllerIT`;
 - **IS** = `FinaryImportServiceIT`;
-- **E2E** = `finary-import.spec.ts`;
+- **E2E** = `finary-import.spec.ts` (Playwright);
+- **SEL** = `system-tests-selenium` (Selenium);
 - **M** = TestLink dd-3 (manual).
 
 | Classe / regra / limite | Teste(s) | Situação |
 |---|---|---|
-| V1, RF-01 | U `preview_p01`, IH-01, IS-01, E2E-01, M dd-3 | ✅ |
-| I1 | U `preview_p02`, IH-04, E2E-02 | ✅ |
+| V1, RF-01 | U `preview_p01`, IH-01, IS-01, E2E-01, SEL-01, M dd-3 | ✅ |
+| I1 | U `preview_p02`, IH-04, E2E-02, SEL-02 | ✅ |
 | V2, V3, V4 | U `parseXlsx_p01`, `parseXlsx_p02` | ✅ |
 | V5, V6, V7 | U `parseXlsx_p01`, `p12`, `p11` | ✅ |
 | I2 | U `parseXlsx_p04`, `p13` | ✅ |
@@ -172,7 +209,7 @@ Abreviações:
 | I9 | U `parseXlsx_p21`, U `extra_preview_unparseableDate…` (`@Disabled`, #9) | ✅ defeito documentado |
 | I10 | UF `I10_dataComoCelulaDeDataDoExcel_eAceita` (`@Disabled`, #9) | ✅ defeito documentado |
 | I11 | UF `L5_dataImpossivel_comportamentoAtual_eAjustadaParaOUltimoDiaDoMes` | ✅ comportamento aceito (ver seção 6) |
-| V19, V20, V21 | UF `L4_valorEmTornoDeZero_eAceito`, IS-01, E2E-01 | ✅ |
+| V19, V20, V21 | UF `L4_valorEmTornoDeZero_eAceito`, IS-01, E2E-01, SEL-01 | ✅ |
 | I12, I13 | U `parseXlsx_p15` | ✅ |
 | V22 | U `preview_p01`, UF `V22_nomeDaContaNaTransacao_ignoraCaixa`, IS-01 | ✅ |
 | I14 | U `parseXlsx_p16` | ✅ |
@@ -188,11 +225,11 @@ Abreviações:
 | V29, V39 | U `executeImport_p03`, IS-01 | ✅ |
 | V31, V32 | U `executeImport_p03`, `p04` | ✅ |
 | R3 / I22 | U `executeImport_p05` | ✅ |
-| R4 / V33 | U `executeImport_p06`, IS-01, E2E-01 | ✅ |
+| R4 / V33 | U `executeImport_p06`, IS-01, E2E-01, SEL-01 | ✅ |
 | R6 / V34, V36 | U `executeImport_p07`, IS-02 | ✅ |
 | R5 / I24 | U `extra_…mapExistingToAnAccountOfAnotherMember…`, IS-03 | ✅ |
 | I25 | UF `I25_mapExistingComIdInexistente…` | ✅ |
-| R7 / V35 | U `executeImport_p08`, IS-01, E2E-01 | ✅ |
+| R7 / V35 | U `executeImport_p08`, IS-01, E2E-01, SEL-01 | ✅ |
 | V37, V38 | U `executeImport_p08`, `p09` | ✅ |
 | R8 / I23 | U `executeImport_p10` | ✅ |
 | V40 | U `executeImport_p02` | ✅ |
@@ -213,11 +250,11 @@ Abreviações:
 | L5 | UF `L5_datasValidasNaFronteiraDoCalendario…`, `L5_dataImpossivel…` | ✅ revelou o ajuste de datas impossíveis (aceito) |
 | L6 | IS `L6_transacaoComADataDeHoje…` | ✅ |
 | L7 | UF `L7_previaEmTornoDeTrintaMinutos` (29:59 e 30:01) | ⚠️ parcial: 30:00 exato não é determinístico (ver abaixo) |
-| L8 | E2E "limite de tamanho do upload" (500 KB, 5 MB, 10 MB + 1 B) | ✅ **revelou a Issue C** |
+| L8 | E2E "limite de tamanho do upload" (500 KB, 5 MB, 10 MB + 1 B) | ✅ **revelou a [Issue #24](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/24)** |
 | L9 | IS-06 (0), IS-01, IS `L9_…MesmaData…` | ✅ |
 | L10 | IS `L10_saldoReconstruidoEmTornoDeZero` | ✅ |
-| RF-08 | IS-03, U `extra_…anotherMember…` | ✅ |
-| *Defeito de especificação × código* | UF `mapExisting_atualizaOSaldoDaContaComOSaldoDoArquivo` (`@Disabled`) | ✅ **defeito novo (Issue B)** |
+| RF-08 | IS-03, U `extra_…anotherMember…`, SEL-03 (sem login não há acesso) | ✅ |
+| *Defeito de especificação × código* | UF `mapExisting_atualizaOSaldoDaContaComOSaldoDoArquivo` (`@Disabled`) | ✅ **defeito novo ([Issue #23](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/23))** |
 
 **Por que L7 fica parcial:** o serviço chama `Instant.now()` diretamente, sem um `java.time.Clock` injetável, então o teste não consegue congelar o tempo exatamente em 30:00. É uma **observação de testabilidade** (Manutenibilidade, ISO/IEC 25010). A correção seria injetar um `Clock` no construtor.
 
@@ -230,17 +267,17 @@ Abreviações:
 | Regras da tabela de decisão | 9 | 9 | **100%** |
 | Fronteiras de valor limite | 10 | 9 completas + 1 parcial (L7) | **95%** |
 
-As classes que a especificação considera válidas mas o sistema rejeita (I9, I10, I16), contam como cobertas: o teste existe e **falha** enquanto o defeito existir (`@Disabled` ou `test.fail`).
+As classes que a especificação considera válidas mas o sistema rejeita (I9, I10, I16) contam como cobertas: o teste existe e **falha** enquanto o defeito existir (`@Disabled` ou `test.fail`).
 
-> As células IS foram executadas em 04/12/2026: `FinaryImportServiceIT` passou 11/11 com PostgreSQL real (ver [TESTES_INTEGRACAO_E_SISTEMA.md](TESTES_INTEGRACAO_E_SISTEMA.md)).
+> As células IS foram executadas em 04/12/2026: `FinaryImportServiceIT` passou 11/11 com PostgreSQL real (ver [testes_integracao_e_sistema/](../testes_integracao_e_sistema/README.md)).
 
 ## 6. Defeitos revelados pela técnica funcional
 
 | Defeito | Critério que revelou | Issue |
 |---|---|---|
-| MAP_EXISTING não atualiza o saldo, contra a especificação | Tabela de decisão R6 (efeito esperado tirado da especificação) | Issue B ([rascunho](ISSUES_ENTREGA2.md)) |
-| Upload acima de ~1 MB rejeitado pelo nginx (limite declarado: 10 MB) | Valor limite L8 | Issue C ([rascunho](ISSUES_ENTREGA2.md)) |
-| Data como célula de data do Excel é descartada | Classe I10 | #9 (nova evidência) |
+| MAP_EXISTING não atualiza o saldo, contra a especificação | Tabela de decisão R6 (efeito esperado tirado da especificação) | [Issue #23](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/23) |
+| Upload acima de ~1 MB rejeitado pelo nginx (limite declarado: 10 MB) | Valor limite L8 | [Issue #24](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/24) |
+| Data como célula de data do Excel é descartada | Classe I10 | [#9](https://github.com/mssvivian/picsou-finance-QS_2026.2/issues/9) (nova evidência) |
 
 
 **Comportamento observado e aceito (não é defeito).** A análise de valor limite L5 (classe I11) mostrou que uma data impossível não é descartada: o `DateTimeFormatter` usa `ResolverStyle.SMART` e a ajusta para o último dia válido do mês (`2024-02-30` vira `2024-02-29`). Esse comportamento foi aceito, porque a exportação do Finary gera as datas a partir do calendário, e uma data impossível não aparece num arquivo real. O teste `L5_dataImpossivel_comportamentoAtual_eAjustadaParaOUltimoDiaDoMes` fixa o comportamento, para que uma mudança no parser seja percebida.

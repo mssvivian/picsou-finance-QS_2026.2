@@ -1,6 +1,6 @@
 # Testes Automatizados e Estruturais (Caixa-Branca / JUnit 5)
 **Módulo:** `FinaryImportService.java`  
-**Classe de Testes:** [`FinaryImportServiceTest.java`](../../backend/src/test/java/com/picsou/service/FinaryImportServiceTest.java)  
+**Classe de Testes:** [`FinaryImportServiceTest.java`](../../../backend/src/test/java/com/picsou/service/FinaryImportServiceTest.java)  
 **Total de Testes:** 50 testes (44 de caminhos básicos de McCabe + 6 testes de robustez e defeitos)
 
 
