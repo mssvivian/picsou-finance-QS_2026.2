@@ -16,6 +16,7 @@ frontend/.local/
 
 # Java / Maven
 backend/target/
+system-tests-selenium/target/
 backend/.mvn/repository/
 *.jar
 *.war

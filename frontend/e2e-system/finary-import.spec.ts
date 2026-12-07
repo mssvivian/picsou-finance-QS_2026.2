@@ -29,7 +29,7 @@ async function openFinaryTab(page: Page) {
 
 /**
  * Registra um print da tela no relatório HTML (anexo do teste) e em test-results, com um nome
- * numerado na ordem do fluxo, para a documentação (Vivian - Documentação Testes/prints).
+ * numerado na ordem do fluxo, para a documentação (Vivian - Documentação Testes/entrega2/testes_integracao_e_sistema/prints/sistema_e2e).
  */
 async function registrar(page: Page, nome: string) {
   const arquivo = test.info().outputPath(`${nome}.png`)
@@ -137,8 +137,8 @@ test.describe('limite de tamanho do upload (não funcional)', () => {
 
   test('L8: arquivo de 5 MB, dentro do limite de 10 MB, chega ao backend', async ({ page }) => {
     // DEFEITO (só no deploy Docker): o nginx (docker/nginx.conf) não define client_max_body_size,
-    // cujo padrão é 1 MB, e responde 413 a qualquer upload acima disso. Ver ISSUES_ENTREGA2.md
-    // (Issue C). No ambiente de desenvolvimento (Vite → Spring) não há nginx e o requisito é atendido.
+    // cujo padrão é 1 MB, e responde 413 a qualquer upload acima disso. Ver a issue #24 no GitHub
+    // (defeito do deploy). No ambiente de desenvolvimento (Vite → Spring) não há nginx e o requisito é atendido.
     const server = (await page.request.get('/api/setup/status')).headers()['server'] ?? ''
     test.fail(server.includes('nginx'), 'Defeito: nginx corta uploads acima de 1 MB (client_max_body_size padrão)')
     expect((await uploadOfSize(page, 5 * MB)).status()).toBe(400)

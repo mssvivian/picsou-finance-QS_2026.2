@@ -90,7 +90,9 @@ Cuidados para a refatoração **não mudar o comportamento**:
 
 **Por que o número de ramos caiu de 65 para 59:** os 6 ternários repetidos (12 ramos) viraram um único `trimOrDefault` (2 ramos), e as cláusulas de guarda acrescentaram ramos novos. Ou seja, a mesma lógica passou a ter menos caminhos duplicados.
 
-**Mutantes sobreviventes depois da refatoração:** são 3, todos **equivalentes**, com a mesma justificativa da Entrega 1 (ver [FERRAMENTAS.md](FERRAMENTAS.md)). Os dois `row == null` são os de antes. O terceiro é a guarda `dateStr == null` (ou `accountName == null`) de `parseTransactionRow`: sem ela, o `.trim()` lança NPE, o `catch (Exception)` da linha a captura e a linha é descartada do mesmo jeito. Apliquei os dois mutantes à mão e rodei a suíte, que passou nos dois casos; isso confirma que nenhum teste consegue distinguir o comportamento, só a mensagem de log muda.
+**Mutantes sobreviventes depois da refatoração:** são 3, todos **equivalentes**, com a justificativa registrada em [ferramentas/](../ferramentas/README.md). Os dois `row == null` são os de antes. O terceiro é a guarda `dateStr == null` (ou `accountName == null`) de `parseTransactionRow`: sem ela, o `.trim()` lança NPE, o `catch (Exception)` da linha a captura e a linha é descartada do mesmo jeito. Apliquei os dois mutantes à mão e rodei a suíte, que passou nos dois casos; isso confirma que nenhum teste consegue distinguir o comportamento, só a mensagem de log muda.
+
+**Três números de complexidade ciclomática para o mesmo código:** a Entrega 1 registrou WMC = **44** (soma do V(G) calculado à mão nos 8 métodos com os grafos de McCabe), o JaCoCo mediu **51** e o Sonar, **50**. A diferença vem da regra de contagem de cada um: o JaCoCo conta os métodos sintéticos das lambdas e cada ramo do bytecode, e o Sonar conta `&&`, `||` e ternários de um jeito próprio. Para comparar antes e depois, este documento usa sempre a mesma ferramenta (Sonar: 50 → 52).
 
 **Por que a ciclomática subiu de 50 para 52:** ela é a soma do V(G) de cada método, e cada método novo traz seu próprio +1. Os 4 métodos extraídos de `parseXlsx` somam mais do que o método original, mas nenhum passa de V(G) = 4. A métrica que mede a dificuldade de leitura, a cognitiva, caiu 40% (74 → 44), porque o aninhamento desapareceu.
 
@@ -102,11 +104,11 @@ Cuidados para a refatoração **não mudar o comportamento**:
 
 ![parseXlsx depois da refatoração](prints/sonar_depois_codigo_parseXlsx.png)
 
-Prints: [JaCoCo](prints/jacoco_FinaryImportService.png) · [PIT (resumo)](prints/pit_index.png) · [PIT (linha a linha)](prints/pit_FinaryImportService.png) · [Sonar, código](prints/sonar_depois_codigo.png)
+Prints: [JaCoCo](../ferramentas/prints/jacoco_FinaryImportService.png) · [PIT (resumo)](../ferramentas/prints/pit_index.png) · [PIT (linha a linha)](../ferramentas/prints/pit_FinaryImportService.png) · [Sonar, código](prints/sonar_depois_codigo.png)
 
 ## 5. Grafos de fluxo de controle
 
-Os grafos em [`testes-automatizados/grafos`](testes-automatizados/grafos) documentam o código **avaliado na Entrega 1**, em que `parseXlsx` tinha V(G) = 22. Eles ficam como registro histórico. Depois da refatoração, a complexidade de cada método é a da tabela da seção 3, medida pelo JaCoCo (coluna *Cxty*).
+Os grafos em [`entrega1/testes_automatizados/grafos`](../../entrega1/testes_automatizados/grafos) documentam o código **avaliado na Entrega 1**, em que `parseXlsx` tinha V(G) = 22. Eles ficam como registro histórico. Depois da refatoração, a complexidade de cada método é a da tabela da seção 3, medida pelo JaCoCo (coluna *Cxty*).
 
 ## 6. Observação de ambiente
 

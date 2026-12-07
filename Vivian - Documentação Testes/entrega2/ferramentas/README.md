@@ -1,6 +1,6 @@
 # Ferramentas de qualidade: configuração e uso (Entrega 2)
 
-Os plugins ficam no [`backend/pom.xml`](../backend/pom.xml). Este documento trata só da classe `FinaryImportService`. Todos os comandos rodam a partir de `backend/`.
+Os plugins ficam no [`backend/pom.xml`](../../../backend/pom.xml). Este documento trata só da classe `FinaryImportService`. Todos os comandos rodam a partir de `backend/`.
 
 | Ferramenta | Versão | Para quê |
 |---|---|---|
@@ -19,7 +19,7 @@ O agente roda automaticamente em todo `mvn test`, sem precisar de flags extras.
 
 **Antes da inspeção (04/12/2026):** ramos **65/65 (100%)**, linhas **163/163 (100%)**.
 
-**Depois das correções do SonarQube (04/12/2026):** ramos **59/59 (100%)**, linhas **167/167 (100%)**. Print: [prints/jacoco_FinaryImportService.png](prints/jacoco_FinaryImportService.png). O número de ramos caiu porque 6 ternários repetidos viraram um único método; ver [SONARQUBE_INSPECAO.md](SONARQUBE_INSPECAO.md).
+**Depois das correções do SonarQube (04/12/2026):** ramos **59/59 (100%)**, linhas **167/167 (100%)**. Print: [prints/jacoco_FinaryImportService.png](prints/jacoco_FinaryImportService.png). O número de ramos caiu porque 6 ternários repetidos viraram um único método; ver [inspecao_sonarqube/](../inspecao_sonarqube/README.md).
 
 ## PIT (mutação)
 
@@ -57,10 +57,10 @@ docker compose -f docker-compose.sonar.yml up -d
 # 2. Abrir http://localhost:9000, entrar com admin/admin, trocar a senha e gerar um token
 #    em My Account → Security.
 # 3. Em Project Settings → Quality Profiles, escolher "Sonar way extended" para Java
-#    (justificativa em SONARQUBE_INSPECAO.md).
+#    (justificativa em ../inspecao_sonarqube/README.md).
 # 4. Analisar (o verify gera o jacoco.xml, que o Sonar importa):
 cd backend
 mvn verify sonar:sonar -Dsonar.token=SEU_TOKEN
 ```
 
-**Resultado:** 2 issues antes, 0 depois. Detalhes, prints e correções em [SONARQUBE_INSPECAO.md](SONARQUBE_INSPECAO.md).
+**Resultado:** 2 issues antes, 0 depois. Detalhes, prints e correções em [inspecao_sonarqube/](../inspecao_sonarqube/README.md).
