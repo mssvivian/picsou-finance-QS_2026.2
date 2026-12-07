@@ -31,8 +31,10 @@ backend e o frontend funcionando, e um usuário criado.
 
 ```bash
 # Terminal 1, na raiz do repositório: PostgreSQL + backend na porta 8080.
-# --build compila o código deste repositório (sem ele, o Docker baixa a imagem publicada do projeto original).
-docker compose -f docker/docker-compose.yml up -d --build
+# O "build app" compila o backend e o frontend DESTE repositório na imagem do app. Sem ele, o Docker
+# baixa a imagem publicada do projeto original. Os serviços auxiliares (corretoras) vêm prontos.
+docker compose -f docker/docker-compose.yml build app
+docker compose -f docker/docker-compose.yml up -d
 
 # Terminal 2: frontend em https://localhost:5173 (repassa /api ao :8080)
 cd frontend

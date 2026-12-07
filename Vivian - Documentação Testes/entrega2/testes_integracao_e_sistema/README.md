@@ -78,7 +78,10 @@ Por isso foi criada uma suíte própria:
 - **login uma única vez**, num projeto `setup` do Playwright ([`auth.setup.ts`](../../../frontend/e2e-system/auth.setup.ts)), e a sessão é reaproveitada por todos os testes (`storageState`). A primeira versão logava antes de cada teste e esbarrou no limite do backend de 5 logins a cada 15 minutos (Bucket4j): o 5º teste recebia "Trop de tentatives". Um requisito de segurança do sistema mudou o projeto do teste;
 - o mesmo `setup` marca como já visto o modal de primeiro acesso ("Choisis le style de ta sidebar"), que cobre a página e esconde o resto da árvore de acessibilidade.
 
-**Ferramentas: Playwright e Selenium.** A primeira suíte foi escrita em Playwright, porque o projeto já o usava (dependência e exemplos existentes). Ele espera os elementos automaticamente (menos `sleep`), permite interceptar e inspecionar as requisições de rede e gera trace e screenshot. O enunciado pede "Selenium ou similar", mas os slides da disciplina não citam o Playwright. Para não depender dessa interpretação, os mesmos casos funcionais também foram automatizados com **Selenium WebDriver** em Java ([`system-tests-selenium/`](../../../system-tests-selenium/)), no formato da Aula 19: `WebDriver`, `By`, `WebElement`, esperas explícitas com `WebDriverWait` (sem `Thread.sleep`) e **Page Objects** (`LoginPage`, `FinaryImportPage`, `AccountsPage`). É um projeto Maven separado, para não rodar no `mvn test` do backend, que não sobe a aplicação. A suíte Selenium acrescenta um teste não funcional de **segurança** (acesso sem login), descrito na seção 3.4.
+**Ferramentas: Playwright e Selenium.** Foi uma escolha automatizar os testes de sistema com as duas ferramentas, porque cada uma tem um motivo para estar aqui:
+
+- **Selenium WebDriver** (Java + JUnit 5, [`system-tests-selenium/`](../../../system-tests-selenium/)) é a ferramenta apresentada em aula (Aula 19), e a suíte segue esse formato: `WebDriver`, `By`, `WebElement`, esperas explícitas com `WebDriverWait` (sem `Thread.sleep`) e **Page Objects** (`LoginPage`, `FinaryImportPage`, `AccountsPage`). É um projeto Maven separado, para não rodar no `mvn test` do backend, que não sobe a aplicação. Além dos casos funcionais, tem um teste não funcional de **segurança** (acesso sem login), descrito na seção 3.4.
+- **Playwright** já faz parte do repositório do Picsou (dependência e suíte existentes), então a suíte nova segue o padrão do projeto. Ele espera os elementos automaticamente, permite interceptar e inspecionar as requisições de rede (usado para conferir o `multipart/form-data` da issue #2 e os contadores no JSON) e gera trace e screenshot. Os testes não funcionais de limite de upload (L8) ficaram nele, porque usam a API autenticada do navegador.
 
 ### D6. O E2E verifica a rede e o banco, e não só a tela
 
@@ -160,7 +163,7 @@ Como no Playwright, o login é feito uma vez por classe (limite de 5 logins a ca
 
 ## 4. Como executar
 
-> **Testes de sistema (Playwright e Selenium) precisam da aplicação no ar.** Eles não sobem nada: abrem um navegador e usam o Picsou que já estiver rodando (banco, backend e frontend), com um usuário já criado. O passo a passo, do zero, está no [README do `system-tests-selenium`](../../../system-tests-selenium/README.md#como-rodar): subir o backend com `docker compose ... up -d --build`, o frontend com `bun run dev`, criar o usuário pelo assistente em https://localhost:5173 e rodar. Os mesmos passos 1 e 2 valem para o Playwright.
+> **Testes de sistema (Playwright e Selenium) precisam da aplicação no ar.** Eles não sobem nada: abrem um navegador e usam o Picsou que já estiver rodando (banco, backend e frontend), com um usuário já criado. O passo a passo, do zero, está no [README do `system-tests-selenium`](../../../system-tests-selenium/README.md#como-rodar): subir o backend com `docker compose -f docker/docker-compose.yml build app` e `... up -d`, o frontend com `bun run dev`, criar o usuário pelo assistente em https://localhost:5173 e rodar. Os mesmos passos 1 e 2 valem para o Playwright.
 
 ```bash
 # Todos os testes de integração (*IT): o failsafe roda na fase verify, depois dos unitários
