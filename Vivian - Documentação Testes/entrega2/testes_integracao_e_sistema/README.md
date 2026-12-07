@@ -160,6 +160,8 @@ Como no Playwright, o login é feito uma vez por classe (limite de 5 logins a ca
 
 ## 4. Como executar
 
+> **Testes de sistema (Playwright e Selenium) precisam da aplicação no ar.** Eles não sobem nada: abrem um navegador e usam o Picsou que já estiver rodando (banco, backend e frontend), com um usuário já criado. O passo a passo, do zero, está no [README do `system-tests-selenium`](../../../system-tests-selenium/README.md#como-rodar): subir o backend com `docker compose ... up -d --build`, o frontend com `bun run dev`, criar o usuário pelo assistente em https://localhost:5173 e rodar. Os mesmos passos 1 e 2 valem para o Playwright.
+
 ```bash
 # Todos os testes de integração (*IT): o failsafe roda na fase verify, depois dos unitários
 cd backend
