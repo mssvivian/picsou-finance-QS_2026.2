@@ -564,6 +564,23 @@ class TransactionRowMapperFunctionalTest {
         }
 
         /**
+         * RS5: sideCell em branco ignora mesmo uma chave vazia ("") no sideValueMap,
+         * caindo no fallback de amount (mata mutante L105 em resolveSideFromCell).
+         */
+        @Test
+        void RS5_sideCellEmBranco_ignoraChaveVaziaNoSideValueMapECaiNoFallbackDeAmount() {
+            stubApple();
+            Map<String, String> sideMap = Map.of("", "BUY");
+            List<String> row = Arrays.asList(
+                "2026-03-15", "   ", "AAPL", "Apple Inc.", "10", "150.00", "0", "USD", "1500.00"
+            );
+
+            Transaction tx = mapper.map(row, DEFAULT_MAPPING, ISO_DOT, sideMap, false, defaultAccount);
+
+            assertThat(tx.getTxType()).isEqualTo(TransactionType.SELL);
+        }
+
+        /**
          * RS7 (I2): sideValueMap com valor inválido fora do enum TransactionType lança IllegalArgumentException.
          */
         @Test
