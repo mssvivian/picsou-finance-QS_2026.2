@@ -16,7 +16,7 @@
  *       que o serviço entrega às dependências e que a prévia não grava nada.
  *
  *  B. Casos da técnica funcional (Aula 18), projetados em
- *     "Vivian - Documentação Testes/TECNICA_FUNCIONAL.md". O nome de cada
+ *     "Vivian - Documentação Testes/entrega2/testes_unitarios/README.md". O nome de cada
  *     teste cita a classe (V/I/S) ou o valor-limite (L) que cobre.
  *
  *  Os testes @Disabled documentam defeitos: o comportamento esperado vem da

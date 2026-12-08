@@ -1,0 +1,104 @@
+================================================================================
+1. EXECUÇÃO DOS TESTES UNITÁRIOS + COBERTURA JACOCO (TRABALHO 2)
+================================================================================
+$ cd backend
+$ mvn test -Dtest=TransactionRowMapperTest,TransactionRowMapperFunctionalTest
+
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ---------------------< com.picsou:picsou-backend >----------------------
+[INFO] Building picsou-backend 1.0.9
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.5.0:enforce (enforce-java) @ picsou-backend ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO]
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ picsou-backend ---
+[INFO] argLine set to -javaagent:...org.jacoco.agent-0.8.12-runtime.jar=destfile=.../backend/target/jacoco.exec
+[INFO]
+[INFO] --- surefire:3.5.3:test (default-test) @ picsou-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest$TabelasDeDecisaoEMutacao
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.943 s -- in com.picsou.imports.TransactionRowMapperFunctionalTest$TabelasDeDecisaoEMutacao
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest$ClassesDeEquivalenciaEValoresLimite
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.135 s -- in com.picsou.imports.TransactionRowMapperFunctionalTest$ClassesDeEquivalenciaEValoresLimite
+[INFO] Running com.picsou.imports.TransactionRowMapperFunctionalTest$IsolamentoComMockito
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.331 s -- in com.picsou.imports.TransactionRowMapperFunctionalTest$IsolamentoComMockito
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.441 s -- in com.picsou.imports.TransactionRowMapperFunctionalTest
+[INFO] Running com.picsou.imports.TransactionRowMapperTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.167 s -- in com.picsou.imports.TransactionRowMapperTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 95, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] --- jacoco:0.8.12:report (report) @ picsou-backend ---
+[INFO] Loading execution data file .../backend/target/jacoco.exec
+[INFO] Analyzed bundle 'picsou-backend' with 494 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+
+-- Resumo JaCoCo (backend/target/site/jacoco/jacoco.csv) --
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+picsou-backend,com.picsou.imports,TransactionRowMapper,0,342,0,62,0,73,0,37,0,6
+
+
+================================================================================
+2. EXECUÇÃO DO TESTE DE MUTAÇÃO COM PIT (PITEST 1.30.2)
+================================================================================
+$ cd backend
+$ mvn test-compile org.pitest:pitest-maven:mutationCoverage \
+    -DtargetClasses=com.picsou.imports.TransactionRowMapper \
+    "-DtargetTests=com.picsou.imports.TransactionRowMapper*Test*"
+
+================================================================================
+- Mutators
+================================================================================
+> org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
+>> Generated 6 Killed 6 (100%)
+> KILLED 6 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0 EQUIVALENT 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+>> Generated 6 Killed 6 (100%)
+> KILLED 6 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0 EQUIVALENT 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+>> Generated 24 Killed 24 (100%)
+> KILLED 24 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0 EQUIVALENT 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+>> Generated 9 Killed 9 (100%)
+> KILLED 9 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0 EQUIVALENT 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+>> Generated 2 Killed 2 (100%)
+> KILLED 2 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0 EQUIVALENT 0
+--------------------------------------------------------------------------------
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 74/74 (100%)
+>> 5 tests examined
+>> Generated 47 mutations Killed 47 (100%)
+>> Mutations with no coverage 0. Test strength 100%
+>> Ran 356 tests (7.57 tests per mutation)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------

@@ -89,24 +89,9 @@ public class TransactionRowMapper {
 
     private TransactionType resolveSide(String sideCell, String amountCell, CsvDialect dialect,
                                         Map<String, String> sideValueMap) {
-        if (sideCell != null && !sideCell.isBlank()) {
-            String raw = sideCell.trim();
-            if (sideValueMap != null) {
-                for (Map.Entry<String, String> e : sideValueMap.entrySet()) {
-                    if (e.getKey().equalsIgnoreCase(raw)) {
-                        return TransactionType.valueOf(e.getValue().trim().toUpperCase());
-                    }
-                }
-            }
-            String lower = raw.toLowerCase();
-            // Explicit tokens first; a bare "s"/"b" only matches exactly (so e.g. "Souscription"
-            // is not mistaken for a sell), then fall through to the amount-sign heuristic.
-            if (lower.equals("s") || lower.contains("vent") || lower.contains("sell") || lower.contains("sale")) {
-                return TransactionType.SELL;
-            }
-            if (lower.equals("b") || lower.contains("ach") || lower.contains("buy")) {
-                return TransactionType.BUY;
-            }
+        TransactionType fromCell = resolveSideFromCell(sideCell, sideValueMap);
+        if (fromCell != null) {
+            return fromCell;
         }
         // Fall back to the sign of the amount column: outflow = BUY, inflow = SELL.
         BigDecimal amount = parseDecimal(amountCell, dialect, "amount");
@@ -114,6 +99,42 @@ public class TransactionRowMapper {
             return amount.signum() < 0 ? TransactionType.BUY : TransactionType.SELL;
         }
         throw new IllegalArgumentException("Cannot determine BUY/SELL");
+    }
+
+    private static TransactionType resolveSideFromCell(String sideCell, Map<String, String> sideValueMap) {
+        if (sideCell == null || sideCell.isBlank()) {
+            return null;
+        }
+        String raw = sideCell.trim();
+        TransactionType mapped = resolveSideFromMap(raw, sideValueMap);
+        if (mapped != null) {
+            return mapped;
+        }
+        return resolveSideFromToken(raw.toLowerCase());
+    }
+
+    private static TransactionType resolveSideFromMap(String raw, Map<String, String> sideValueMap) {
+        if (sideValueMap == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> e : sideValueMap.entrySet()) {
+            if (e.getKey().equalsIgnoreCase(raw)) {
+                return TransactionType.valueOf(e.getValue().trim().toUpperCase());
+            }
+        }
+        return null;
+    }
+
+    private static TransactionType resolveSideFromToken(String lower) {
+        // Explicit tokens first; a bare "s"/"b" only matches exactly (so e.g. "Souscription"
+        // is not mistaken for a sell), then fall through to the amount-sign heuristic.
+        if (lower.equals("s") || lower.contains("vent") || lower.contains("sell") || lower.contains("sale")) {
+            return TransactionType.SELL;
+        }
+        if (lower.equals("b") || lower.contains("ach") || lower.contains("buy")) {
+            return TransactionType.BUY;
+        }
+        return null;
     }
 
     private BigDecimal resolvePrice(List<String> row, ColumnMappingDto mapping, CsvDialect dialect,
